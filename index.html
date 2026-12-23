@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<title>Golf atlas Australia</title>
+<meta name="claude:search" content="A golf score tracker and scorecard app covering every mapped golf course in Australia. Search or tap 1,500+ courses on a map, view hole maps, score rounds hole by hole with Stableford, putts, fairways and greens, get fairway and green distances with club suggestions from your own bag, and follow strokes gained, a handicap estimate and statistics. Turquoise sea, red land and yellow flags. Similar to 18Birdies, GolfShot, Hole19 or a golf GPS scorecard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a7482">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Golf atlas">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#0a7482,#063840);--sea2:light-dark(#0d8796,#0a4a54);--land:light-dark(#c9562c,#93401f);--edge:light-dark(#e58d62,#b9623c);--flag:#ffd60a;--bg:light-dark(#fff,#071a1e);--card:light-dark(#fff,#0d262b);--soft2:light-dark(#e9f4f5,#11343b);--ink:light-dark(#0e2a30,#eaf5f5);--dim:light-dark(#4b666c,#9dbabf);--line:light-dark(#cfe0e2,#1f464e);--teal:light-dark(#0a7482,#5cc6d3);--red:light-dark(#b23c17,#ff9a72);--on:#0e2a30}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{height:100%;position:relative;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* The app fills the screen and only main scrolls, so the header and tabs never move */
+body{position:fixed;inset:var(--vt,0px) 0 var(--vb,0px);margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Overpass,"Highway Gothic",Arial,sans-serif;display:grid;grid-template:"head" auto "main" minmax(0,1fr) "nav" auto/minmax(0,1fr);overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,5vw,38px);line-height:1.05;font-weight:800;letter-spacing:-.01em;text-wrap:balance}h2{font-size:20px;line-height:1.15;font-weight:800}
+a{color:var(--teal)}
+claude-header{grid-area:head;display:flex;align-items:center;gap:10px;background:var(--sea);color:#fff;padding:8px 12px 8px 16px;--claude-color:#fff;--claude-background:transparent}
+claude-header b{font-weight:800;font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+claude-header button{background:none;border:0;color:#fff;padding:0 8px;min-width:44px}
+nav{grid-area:nav;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line)}
+nav a{display:grid;justify-items:center;gap:2px;padding:8px 0 7px;color:var(--dim);text-decoration:none;font-size:13px;font-weight:600}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav a[aria-current]{color:var(--teal)}nav a[aria-current] svg .f{fill:currentColor}
+main{grid-area:main;overflow:hidden auto;overscroll-behavior:contain;outline:0}
+button,.btn,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);padding:8px 14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;line-height:1.15}
+button:hover,.btn:hover{border-color:var(--teal)}button:disabled{opacity:.45;cursor:default}
+.go{background:var(--flag);border-color:var(--flag);color:var(--on);font-weight:800}.go:hover{border-color:var(--ink)}
+.bad{color:var(--red)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}claude-header :focus-visible,.map :focus-visible{outline-color:var(--flag)}
+button,a,label,select,summary{touch-action:manipulation}
+/* 16px or more: iPhones zoom the whole page in when a smaller field is tapped, and stay zoomed */
+input,select,textarea{font-size:max(16px,1em)!important;width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 12px}
+label{font-weight:600;font-size:14px;display:grid;gap:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row.nw{flex-wrap:nowrap}.grow{flex:1}
+.dim{color:var(--dim)}.sm{font-size:14px}.num{font-variant-numeric:tabular-nums}
+.pad{padding:18px 16px 40px;max-width:1080px;margin:auto;display:grid;gap:22px}
+section>.pad>*{min-width:0}
+.scroll{overflow-x:auto}
+/* map */
+.map{position:relative;background:var(--sea);overflow:hidden;color:#fff}
+.map canvas{display:block;width:100%;height:100%;cursor:grab}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.zoom button{width:44px;padding:0;background:#0e2a30cc;border-color:#ffffff55;color:#fff;font-size:22px}
+.tally{position:absolute;left:16px;bottom:14px;pointer-events:none;line-height:1}
+.tally b{display:block;font-size:clamp(40px,9vw,68px);font-weight:800;letter-spacing:-.02em}
+.tally span{font-size:15px;font-weight:600}
+.pop{position:absolute;left:10px;right:10px;bottom:10px;background:var(--card);color:var(--ink);border-radius:10px;padding:10px 10px 10px 14px;display:flex;gap:10px;align-items:center;max-width:460px}
+.pop div{flex:1}
+#v-courses{display:grid;grid-template-rows:auto auto;min-height:100%}
+#v-courses .map{height:44vh;min-height:270px}
+.find{padding:12px 16px 30px;display:grid;gap:10px;align-content:start}
+.flt{display:flex;gap:8px}.flt select{flex:1 1 0;padding:8px}.flt button{flex:none;padding:8px 12px}
+#here a{color:inherit;text-decoration:none}#here.sug{flex-wrap:nowrap;margin-bottom:4px}#here.sug b{font-size:22px;line-height:1.1}#here.sug button{flex:none}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-bottom:1px solid var(--line)}
+.list a,.list .item{display:flex;gap:12px;align-items:center;padding:11px 2px;color:inherit;text-decoration:none;min-height:56px}
+.list a:hover b{color:var(--teal)}
+.list .grow b{display:block;line-height:1.2}.list .big{font-size:22px;font-weight:800;text-align:right;line-height:1}
+.pin{width:12px;height:12px;border-radius:50%;background:var(--land);flex:none}.pin.p{background:var(--flag);box-shadow:0 0 0 2px var(--ink)}.pin.w{background:none;border:3px solid var(--teal)}
+@media(min-width:900px){
+ body{grid-template:"nav head" auto "nav main" minmax(0,1fr)/92px minmax(0,1fr)}
+ nav{grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;gap:6px;border:0;border-right:1px solid var(--line);padding-top:10px}
+ #v-courses{grid-template:minmax(0,1fr)/minmax(0,1fr) 400px;height:100%}#v-courses .map{height:100%}.find{overflow:auto}
+}
+/* course */
+.hero{height:40vh;min-height:250px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 22px}.facts div b{display:block;font-size:26px;font-weight:800;line-height:1.1}
+.note{background:var(--soft2);border-radius:8px;padding:10px 14px;font-size:15px}
+/* play */
+.holes{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px 4px;padding:4px 10px 6px;background:var(--sea)}@media(min-width:760px){.holes{grid-template-columns:repeat(18,minmax(0,56px))}}
+.holes button{padding:2px 0;min-height:42px;display:grid;gap:0;background:none;border-color:transparent;color:#fff;font-size:13px;font-weight:600;justify-items:center}
+.holes button b{font-size:18px;line-height:1.1;min-height:20px}
+.holes button[aria-current]{background:var(--flag);color:var(--on)}
+.sign{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;align-items:center}
+.sign>b{font-size:clamp(72px,20vw,112px);line-height:.85;font-weight:800;letter-spacing:-.04em;padding-top:.08em}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pick button{display:grid;min-height:64px;padding:6px 2px;gap:0;font-size:13px}.pick button b{font-size:26px;font-weight:800;line-height:1.05}
+.pick button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.duo{display:grid;gap:22px}@media(min-width:760px){.duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.seg button{padding:8px 2px}
+.f{display:grid;gap:6px}.f>span{font-weight:600;font-size:14px}
+.step{display:flex;align-items:center;gap:8px}.step b{min-width:34px;text-align:center;font-size:22px}.step button{width:48px;padding:0;font-size:22px}
+.tot{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 16px;display:flex;gap:18px;align-items:center;z-index:2}
+.tot div{line-height:1.1;font-size:13px;color:var(--dim)}.tot div b{display:block;font-size:22px;color:var(--ink)}
+.dist{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;background:var(--sea);color:#fff;padding:8px 0 7px;line-height:1.1}
+.dist b{display:block;font-size:32px;font-weight:800}.dist span{font-size:14px}
+.holemap{height:clamp(220px,32vh,340px)}.sign.shot>b{font-size:52px}
+.frame{border-radius:10px;overflow:hidden}
+@media(max-width:759px){.duo[data-m=score]>.cadcol,.duo[data-m=shot]>.scorecol{display:none}}
+@media(min-width:760px){.pmode{display:none}.holemap{height:380px}.sign.shot>b{font-size:112px}}
+.dist+.dist{margin-top:-10px;background:var(--sea2)}.cadcol .dist{border-radius:10px}
+.sug{background:var(--flag);color:var(--on);border-radius:10px;padding:12px 16px}.sug b{display:block;font-size:34px;line-height:1.05;font-weight:800}
+.lies{grid-template-columns:repeat(3,minmax(0,1fr))}.lies button{min-height:44px;font-size:15px}
+[data-a=pnl][aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bagt td:nth-child(1) input{text-align:left}.bagt{table-layout:fixed;width:100%}.bagt :is(th,td):nth-child(2){width:78px}.bagt :is(th,td):nth-child(3){width:88px}.bagt :is(th,td):nth-child(4){width:46px}.bagt input{width:100%}.bagt button{padding:0 8px;min-width:40px;font-size:14px}
+.tot18{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.dv{display:grid;gap:10px}.dv>div{display:grid;grid-template-columns:96px minmax(0,1fr) 50px;gap:10px;align-items:center;font-size:15px}.dv i{position:relative;height:22px;background:linear-gradient(var(--dim),var(--dim)) center/2px 100% no-repeat}.dv u{position:absolute;top:2px;bottom:2px;background:var(--teal);border-radius:0 4px 4px 0;min-width:2px}.dv u.neg{background:var(--land);border-radius:4px 0 0 4px}.dv b{text-align:right}
+/* tables */
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:600;color:var(--dim);text-align:center;padding:6px 3px;border-bottom:2px solid var(--ink)}
+td{text-align:center;padding:5px 3px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+@media(max-width:759px){.score{table-layout:fixed}.score :is(th,td){padding:4px 1px;overflow:hidden;text-overflow:ellipsis}.score .s{width:28px;height:28px}.score .s.u2{width:22px;height:22px;margin:3px}}
+tr.t td{font-weight:800;border-bottom:2px solid var(--ink)}
+.s{display:inline-grid;place-items:center;width:30px;height:30px;font-weight:800;border:2px solid transparent}
+.s.u1,.s.u2{border-color:var(--red);border-radius:50%;color:var(--red)}.s.u2{outline:2px solid var(--red);outline-offset:2px;width:24px;height:24px}
+.s.o1{border-color:var(--teal)}.s.o2{border-color:var(--teal);background:var(--teal);color:var(--bg)}
+/* stats */
+.hcp{background:var(--sea);color:#fff;padding:22px 16px}
+.hcp>div{max-width:1048px;margin:auto;display:grid;gap:14px 30px}.hcp .huge{font-size:clamp(84px,20vw,150px);line-height:.85;font-weight:800;letter-spacing:-.04em;padding-top:.08em}
+@media(min-width:760px){.hcp>div{grid-template-columns:auto minmax(0,1fr);align-items:center}}
+.hcp svg{width:100%;height:170px;display:block;overflow:visible}.hcp text{fill:#fff;font-size:13px;font-weight:600}
+.bars{display:grid;gap:8px}.bars>div{display:grid;grid-template-columns:104px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:15px}
+.bars i{display:block;height:18px;background:var(--teal);border-radius:0 4px 4px 0;min-width:2px}.bars span:last-child{font-weight:800;text-align:right}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px 18px}.kp div{border-top:3px solid var(--ink);padding-top:6px;font-size:14px;color:var(--dim);line-height:1.25}.kp b{display:block;font-size:32px;line-height:1.1;color:var(--ink);font-weight:800}
+.empty{display:grid;gap:14px;justify-items:start;padding:26px 0}
+/* phones: less space around things so more fits on one screen */
+@media(max-width:759px){claude-header{padding-block:2px}nav a{padding:6px 0 5px}.pad{padding:14px 14px 28px;gap:18px}#v-courses .map{height:32vh;min-height:190px}.find{padding:12px 14px 24px}.sign>b{font-size:52px}.ln{grid-template-columns:78px minmax(0,1fr);align-items:center}.pick button{min-height:58px}.tot{padding:6px 14px}}
+/* dialog */
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#04161bb0}
+dialog form{padding:18px 16px 16px;display:grid;gap:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px 44px;gap:6px;align-items:end}.pl button{padding:0}
+.ct td{padding:3px}.ct input,.ct select{min-height:40px;padding:4px 6px;text-align:center}
+.err{color:var(--red);font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(var(--vb,0px) + 78px);transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:9;width:max-content;max-width:calc(100vw - 24px);font-weight:600}
+body:has(#v-play:not([hidden]) .tot) #toast{bottom:calc(var(--vb,0px) + 138px)}
+#toast button{background:none;border-color:currentColor}
+@media(prefers-reduced-motion:no-preference){.pick button,.seg button,.chips button{transition:background .12s}}
+</style></head><body>
+<claude-header><b id="ttl">Golf atlas Australia</b><button id="gear" data-a="settings" aria-label="Settings and backup"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg></button></claude-header>
+<main id="main" tabindex="-1">
+<section id="v-courses">
+ <div class="map"><canvas id="aus" role="img" aria-label="Map of Australia with every golf course marked. Use the list to choose a course."></canvas>
+  <div class="tally"><b id="played">0</b><span id="ofall">Loading courses…</span></div>
+  <div class="zoom"><button data-a="zin" aria-label="Zoom in">+</button><button data-a="zout" aria-label="Zoom out">−</button></div>
+  <div class="pop" id="pop" hidden></div></div>
+ <div class="find"><div id="here" role="status" hidden></div><label for="q" class="sm">Find a course<input id="q" type="search" placeholder="Course, suburb or town" autocomplete="off"></label>
+  <div class="flt"><select id="f-st" aria-label="State"></select><select id="f-kind" aria-label="Show"></select><button id="near" data-a="near" hidden>Near me</button></div>
+  <p class="sm dim" id="count" role="status"></p><ul class="list" id="clist"></ul>
+  <div class="row"><button id="more" data-a="more" hidden>Show more</button><button data-a="addcourse">Add a missing course</button></div>
+  <p class="sm dim">Course data © OpenStreetMap contributors (ODbL), with club listings from the Overture Maps Foundation.</p></div>
+</section>
+<section id="v-course" hidden></section>
+<section id="v-play" hidden></section>
+<section id="v-rounds" hidden></section>
+<section id="v-round" hidden></section>
+<section id="v-stats" hidden></section>
+<section id="v-bag" hidden></section>
+</main>
+<nav aria-label="Main">
+<a href="#courses"><svg viewBox="0 0 24 24"><path class="f" d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/></svg>Courses</a>
+<a href="#play"><svg viewBox="0 0 24 24"><path d="M7 21V3"/><path class="f" d="M7 4l11 4-11 4z"/><path d="M4 21h8"/></svg>Play</a>
+<a href="#rounds"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></svg>Rounds</a>
+<a href="#stats"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-4M12 16V6M17 16v-7"/></svg>Stats</a>
+<a href="#bag"><svg viewBox="0 0 24 24"><path class="f" d="M8 10h9l-1.2 11H9.2z"/><path d="M10 10V3H7M14 10l2-7h3"/></svg>Bag</a>
+</nav>
+<dialog id="dlg" aria-label="Details"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="golf.js"></script>
+<script src="caddie.js"></script>
+<script src="app.js"></script>
+</body></html>
