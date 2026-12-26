@@ -1,0 +1,453 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project watch/apple/GolfAtlas.xcodeproj -scheme GolfAtlas -configuration Debug -destination "generic/platform=watchOS Simulator" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'GolfAtlas' in project 'GolfAtlas' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 2d3fac7e18efaec7cc486a035d64ddf7
+Build description path: /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/XCBuildData/2d3fac7e18efaec7cc486a035d64ddf7.xcbuilddata
+CreateBuildDirectory /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple/GolfAtlas.xcodeproj
+    builtin-create-build-directory /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products
+
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk /Users/runner/work/golf-atlas/golf-atlas/dd/SDKStatCaches.noindex/watchsimulator11.5-22T572-ae21ae1383ff78dbc973d98c97ab25a0.sdkstatcache
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple/GolfAtlas.xcodeproj
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk -o /Users/runner/work/golf-atlas/golf-atlas/dd/SDKStatCaches.noindex/watchsimulator11.5-22T572-ae21ae1383ff78dbc973d98c97ab25a0.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple/GolfAtlas.xcodeproj
+    builtin-create-build-directory /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex
+
+CreateBuildDirectory /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple/GolfAtlas.xcodeproj
+    builtin-create-build-directory /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator
+
+CreateBuildDirectory /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-watchsimulator
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple/GolfAtlas.xcodeproj
+    builtin-create-build-directory /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-watchsimulator
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas-67c7cdfe36197a432db94c4d3276bf6e-VFS-watchsimulator/all-product-headers.yaml
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple/GolfAtlas.xcodeproj
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas-67c7cdfe36197a432db94c4d3276bf6e-VFS-watchsimulator/all-product-headers.yaml
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.SwiftFileList (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas_const_extract_protocols.json (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.SwiftConstValuesFileList (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.LinkFileList (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas-OutputFileMap.json (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas_const_extract_protocols.json (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.SwiftFileList (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.SwiftConstValuesFileList (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.LinkFileList (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas-OutputFileMap.json (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas.hmap (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas.hmap
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas.DependencyStaticMetadataFileList (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas.DependencyMetadataFileList (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-project-headers.hmap (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-own-target-headers.hmap (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-generated-files.hmap (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-all-target-headers.hmap (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-all-non-framework-target-headers.hmap (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-DebugDylibPath-normal-x86_64.txt (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-DebugDylibPath-normal-x86_64.txt
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-DebugDylibPath-normal-arm64.txt (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-DebugDylibInstallName-normal-x86_64.txt (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-DebugDylibInstallName-normal-x86_64.txt
+
+WriteAuxiliaryFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-DebugDylibInstallName-normal-arm64.txt (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    write-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-DebugDylibInstallName-normal-arm64.txt
+
+MkDir /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    /bin/mkdir -p /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app
+
+Ld /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/Binary/__preview.dylib normal x86_64 (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-watchos10.0-simulator -dynamiclib -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk -Os -L/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -F/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -install_name @rpath/GolfAtlas.debug.dylib -dead_strip -rdynamic -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas_dependency_info.dat -o /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/Binary/__preview.dylib
+
+Ld /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/Binary/__preview.dylib normal arm64 (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-watchos10.0-simulator -dynamiclib -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk -Os -L/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -F/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -install_name @rpath/GolfAtlas.debug.dylib -dead_strip -rdynamic -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas_dependency_info.dat -o /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/Binary/__preview.dylib
+
+MkDir /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_output/unthinned (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    /bin/mkdir -p /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_output/unthinned
+
+MkDir /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_output/thinned (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    /bin/mkdir -p /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_output/thinned
+
+GenerateAssetSymbols /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Assets.xcassets (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Assets.xcassets --compile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_generated_info.plist --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region en --target-device watch --minimum-deployment-target 10.0 --platform watchsimulator --bundle-identifier io.github.anokin90.golfatlas --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CompileAssetCatalogVariant thinned /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Assets.xcassets (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Assets.xcassets --compile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region en --target-device watch --minimum-deployment-target 10.0 --platform watchsimulator
+/* com.apple.actool.compilation-results */
+/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_output/thinned/Assets.car
+
+
+CreateUniversalBinary /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/__preview.dylib normal arm64\ x86_64 (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo -create /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/Binary/__preview.dylib /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/Binary/__preview.dylib -output /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/__preview.dylib
+
+SwiftDriver GolfAtlas normal arm64 com.apple.xcode.tools.swift.compiler (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name GolfAtlas -Onone -enforce-exclusivity\=checked @/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk -target arm64-apple-watchos10.0-simulator -g -module-cache-path /Users/runner/work/golf-atlas/golf-atlas/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/golf-atlas/golf-atlas/dd/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -F /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -emit-localized-strings -emit-localized-strings-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64 -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/SDKStatCaches.noindex/watchsimulator11.5-22T572-ae21ae1383ff78dbc973d98c97ab25a0.sdkstatcache -output-file-map /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/golf-atlas/golf-atlas/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-generated-files.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-own-target-headers.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-project-headers.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/include -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas-Swift.h -working-directory /Users/runner/work/golf-atlas/golf-atlas/watch/apple -experimental-emit-module-separately -disable-cmo
+
+SwiftDriver GolfAtlas normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name GolfAtlas -Onone -enforce-exclusivity\=checked @/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk -target x86_64-apple-watchos10.0-simulator -g -module-cache-path /Users/runner/work/golf-atlas/golf-atlas/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/golf-atlas/golf-atlas/dd/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -F /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -emit-localized-strings -emit-localized-strings-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64 -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/SDKStatCaches.noindex/watchsimulator11.5-22T572-ae21ae1383ff78dbc973d98c97ab25a0.sdkstatcache -output-file-map /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/golf-atlas/golf-atlas/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-generated-files.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-own-target-headers.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-project-headers.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/include -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas-Swift.h -working-directory /Users/runner/work/golf-atlas/golf-atlas/watch/apple -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ GolfAtlas (in target 'GolfAtlas' from project 'GolfAtlas')
+EmitSwiftModule normal arm64 (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftEmitModule normal x86_64 Emitting\ module\ for\ GolfAtlas (in target 'GolfAtlas' from project 'GolfAtlas')
+EmitSwiftModule normal x86_64 (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftCompile normal x86_64 Compiling\ Screens.swift,\ Round.swift,\ Live.swift /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Screens.swift /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Round.swift /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Live.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+SwiftCompile normal x86_64 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Screens.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Round.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Live.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftCompile normal x86_64 Compiling\ Fill.swift,\ Swing.swift /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Fill.swift /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Swing.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+
+SwiftCompile normal x86_64 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Fill.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Swing.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftCompile normal arm64 Compiling\ Course.swift,\ Model.swift /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Course.swift /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Model.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+
+SwiftCompile normal arm64 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Course.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Model.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+/Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Model.swift:122:256: warning: capture of 'c' with non-sendable type 'HKWorkoutConfiguration' in a '@Sendable' closure
+        health.requestAuthorization(toShare: [HKObjectType.workoutType()], read: []) { [weak self] _, _ in Task { @MainActor in guard let self, self.round != nil, self.workout == nil, let w = try? HKWorkoutSession(healthStore: self.health, configuration: c) else { return }; self.workout = w; w.startActivity(with: Date()) } }
+                                                                                                                                                                                                                                                               ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk/System/Library/Frameworks/HealthKit.framework/Headers/HKWorkoutConfiguration.h:32:12: note: class 'HKWorkoutConfiguration' does not conform to the 'Sendable' protocol
+@interface HKWorkoutConfiguration : NSObject <NSCopying, NSSecureCoding>
+           ^
+/Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Model.swift:4:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'HealthKit'
+import HealthKit
+^
+@preconcurrency 
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for GolfAtlas (in target 'GolfAtlas' from project 'GolfAtlas')
+
+SwiftDriver\ Compilation\ Requirements GolfAtlas normal arm64 com.apple.xcode.tools.swift.compiler (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name GolfAtlas -Onone -enforce-exclusivity\=checked @/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk -target arm64-apple-watchos10.0-simulator -g -module-cache-path /Users/runner/work/golf-atlas/golf-atlas/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/golf-atlas/golf-atlas/dd/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -F /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -emit-localized-strings -emit-localized-strings-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64 -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/SDKStatCaches.noindex/watchsimulator11.5-22T572-ae21ae1383ff78dbc973d98c97ab25a0.sdkstatcache -output-file-map /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/golf-atlas/golf-atlas/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-generated-files.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-own-target-headers.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-project-headers.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/include -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas-Swift.h -working-directory /Users/runner/work/golf-atlas/golf-atlas/watch/apple -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal x86_64 Emitting module for GolfAtlas (in target 'GolfAtlas' from project 'GolfAtlas')
+
+LinkAssetCatalog /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Assets.xcassets (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-linkAssetCatalog --thinned /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app --plist-output /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/Assets.car (in target 'GolfAtlas' from project 'GolfAtlas')
+
+SwiftDriver\ Compilation\ Requirements GolfAtlas normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name GolfAtlas -Onone -enforce-exclusivity\=checked @/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk -target x86_64-apple-watchos10.0-simulator -g -module-cache-path /Users/runner/work/golf-atlas/golf-atlas/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/golf-atlas/golf-atlas/dd/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -F /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -emit-localized-strings -emit-localized-strings-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64 -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/SDKStatCaches.noindex/watchsimulator11.5-22T572-ae21ae1383ff78dbc973d98c97ab25a0.sdkstatcache -output-file-map /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/golf-atlas/golf-atlas/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-generated-files.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-own-target-headers.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-project-headers.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/include -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas-Swift.h -working-directory /Users/runner/work/golf-atlas/golf-atlas/watch/apple -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.swiftmodule/arm64-apple-watchos-simulator.swiftmodule /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.swiftmodule (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.swiftmodule /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.swiftmodule/arm64-apple-watchos-simulator.swiftmodule
+
+SwiftMergeGeneratedHeaders /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/GolfAtlas-Swift.h /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas-Swift.h /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas-Swift.h (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas-Swift.h -arch x86_64 /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas-Swift.h -o /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/GolfAtlas-Swift.h
+
+Copy /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.swiftmodule/x86_64-apple-watchos-simulator.swiftmodule /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.swiftmodule (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.swiftmodule /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.swiftmodule/x86_64-apple-watchos-simulator.swiftmodule
+
+Copy /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.swiftmodule/x86_64-apple-watchos-simulator.swiftdoc /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.swiftdoc (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.swiftdoc /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.swiftmodule/x86_64-apple-watchos-simulator.swiftdoc
+
+Copy /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.swiftmodule/x86_64-apple-watchos-simulator.abi.json /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.abi.json (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.abi.json /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.swiftmodule/x86_64-apple-watchos-simulator.abi.json
+
+Copy /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.swiftmodule/arm64-apple-watchos-simulator.swiftdoc /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.swiftdoc (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.swiftdoc /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.swiftmodule/arm64-apple-watchos-simulator.swiftdoc
+
+Copy /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.swiftmodule/arm64-apple-watchos-simulator.abi.json /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.abi.json (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.abi.json /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.swiftmodule/arm64-apple-watchos-simulator.abi.json
+
+Copy /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.swiftmodule/Project/x86_64-apple-watchos-simulator.swiftsourceinfo /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.swiftsourceinfo (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.swiftsourceinfo /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.swiftmodule/Project/x86_64-apple-watchos-simulator.swiftsourceinfo
+
+Copy /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.swiftmodule/Project/arm64-apple-watchos-simulator.swiftsourceinfo /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.swiftsourceinfo (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.swiftsourceinfo /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.swiftmodule/Project/arm64-apple-watchos-simulator.swiftsourceinfo
+
+ProcessInfoPlistFile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/Info.plist /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Config/Info.plist (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-infoPlistUtility /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Config/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/PkgInfo -expandbuildsettings -format binary -platform watchsimulator -additionalcontentfile /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/assetcatalog_generated_info.plist -o /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/Info.plist
+
+SwiftCompile normal arm64 Compiling\ GolfAtlasApp.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/GolfAtlasApp.swift /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+
+SwiftCompile normal arm64 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/GolfAtlasApp.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftCompile normal x86_64 Compiling\ GolfAtlasApp.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/GolfAtlasApp.swift /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+
+SwiftCompile normal x86_64 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/GolfAtlasApp.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftDriverJobDiscovery normal x86_64 Compiling Fill.swift, Swing.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+
+SwiftCompile normal arm64 Compiling\ Fill.swift,\ Swing.swift /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Fill.swift /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Swing.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+SwiftCompile normal arm64 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Fill.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Swing.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling GolfAtlasApp.swift, GeneratedAssetSymbols.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+
+SwiftCompile normal x86_64 Compiling\ Course.swift,\ Model.swift /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Course.swift /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Model.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+SwiftCompile normal x86_64 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Course.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Model.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+/Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Model.swift:122:256: warning: capture of 'c' with non-sendable type 'HKWorkoutConfiguration' in a '@Sendable' closure
+        health.requestAuthorization(toShare: [HKObjectType.workoutType()], read: []) { [weak self] _, _ in Task { @MainActor in guard let self, self.round != nil, self.workout == nil, let w = try? HKWorkoutSession(healthStore: self.health, configuration: c) else { return }; self.workout = w; w.startActivity(with: Date()) } }
+                                                                                                                                                                                                                                                               ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk/System/Library/Frameworks/HealthKit.framework/Headers/HKWorkoutConfiguration.h:32:12: note: class 'HKWorkoutConfiguration' does not conform to the 'Sendable' protocol
+@interface HKWorkoutConfiguration : NSObject <NSCopying, NSSecureCoding>
+           ^
+/Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Model.swift:4:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'HealthKit'
+import HealthKit
+^
+@preconcurrency 
+
+SwiftDriverJobDiscovery normal arm64 Compiling Course.swift, Model.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+
+SwiftCompile normal arm64 Compiling\ Screens.swift,\ Round.swift,\ Live.swift /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Screens.swift /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Round.swift /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Live.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+
+SwiftCompile normal arm64 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/App/Screens.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Round.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/golf-atlas/golf-atlas/watch/apple/Core/Live.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    
+
+SwiftDriverJobDiscovery normal x86_64 Compiling GolfAtlasApp.swift, GeneratedAssetSymbols.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling Screens.swift, Round.swift, Live.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+
+SwiftDriverJobDiscovery normal arm64 Compiling Fill.swift, Swing.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+
+SwiftDriverJobDiscovery normal arm64 Compiling Screens.swift, Round.swift, Live.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+
+SwiftDriver\ Compilation GolfAtlas normal arm64 com.apple.xcode.tools.swift.compiler (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name GolfAtlas -Onone -enforce-exclusivity\=checked @/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk -target arm64-apple-watchos10.0-simulator -g -module-cache-path /Users/runner/work/golf-atlas/golf-atlas/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/golf-atlas/golf-atlas/dd/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -F /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -emit-localized-strings -emit-localized-strings-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64 -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/SDKStatCaches.noindex/watchsimulator11.5-22T572-ae21ae1383ff78dbc973d98c97ab25a0.sdkstatcache -output-file-map /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/golf-atlas/golf-atlas/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-generated-files.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-own-target-headers.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-project-headers.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/include -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas-Swift.h -working-directory /Users/runner/work/golf-atlas/golf-atlas/watch/apple -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/Binary/GolfAtlas.debug.dylib normal arm64 (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-watchos10.0-simulator -dynamiclib -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk -Os -L/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-watchsimulator -L/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -F/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-watchsimulator -F/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -filelist /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.LinkFileList -install_name @rpath/GolfAtlas.debug.dylib -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas_lto.o -rdynamic -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/watchsimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -o /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/Binary/GolfAtlas.debug.dylib
+
+ConstructStubExecutorLinkFileList /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-ExecutorLinkFileList-normal-arm64.txt (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    construct-stub-executor-link-file-list /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/Binary/GolfAtlas.debug.dylib /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'GolfAtlas' from project 'GolfAtlas')
+
+Ld /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/Binary/GolfAtlas normal arm64 (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-watchos10.0-simulator -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk -Os -L/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -F/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-ExecutorLinkFileList-normal-arm64.txt /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/Binary/GolfAtlas.debug.dylib -o /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/Binary/GolfAtlas
+
+SwiftDriverJobDiscovery normal x86_64 Compiling Course.swift, Model.swift (in target 'GolfAtlas' from project 'GolfAtlas')
+
+SwiftDriver\ Compilation GolfAtlas normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name GolfAtlas -Onone -enforce-exclusivity\=checked @/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk -target x86_64-apple-watchos10.0-simulator -g -module-cache-path /Users/runner/work/golf-atlas/golf-atlas/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/golf-atlas/golf-atlas/dd/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -F /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -emit-localized-strings -emit-localized-strings-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64 -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/SDKStatCaches.noindex/watchsimulator11.5-22T572-ae21ae1383ff78dbc973d98c97ab25a0.sdkstatcache -output-file-map /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/golf-atlas/golf-atlas/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-generated-files.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-own-target-headers.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-project-headers.hmap -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/include -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas-Swift.h -working-directory /Users/runner/work/golf-atlas/golf-atlas/watch/apple -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/Binary/GolfAtlas.debug.dylib normal x86_64 (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-watchos10.0-simulator -dynamiclib -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk -Os -L/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-watchsimulator -L/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -F/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-watchsimulator -F/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -filelist /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.LinkFileList -install_name @rpath/GolfAtlas.debug.dylib -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas_lto.o -rdynamic -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/watchsimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -o /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/Binary/GolfAtlas.debug.dylib
+
+ConstructStubExecutorLinkFileList /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-ExecutorLinkFileList-normal-x86_64.txt (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    construct-stub-executor-link-file-list /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/Binary/GolfAtlas.debug.dylib /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-ExecutorLinkFileList-normal-x86_64.txt
+note: Using stub executor library with Swift entry point. (in target 'GolfAtlas' from project 'GolfAtlas')
+
+CreateUniversalBinary /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/GolfAtlas.debug.dylib normal arm64\ x86_64 (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo -create /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/Binary/GolfAtlas.debug.dylib /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/Binary/GolfAtlas.debug.dylib -output /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/GolfAtlas.debug.dylib
+
+Ld /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/Binary/GolfAtlas normal x86_64 (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-watchos10.0-simulator -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk -Os -L/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -F/Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-DebugDylibPath-normal-x86_64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-DebugDylibInstallName-normal-x86_64.txt -Xlinker -filelist -Xlinker /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas-ExecutorLinkFileList-normal-x86_64.txt /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/Binary/GolfAtlas.debug.dylib -o /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/Binary/GolfAtlas
+
+CreateUniversalBinary /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/GolfAtlas normal arm64\ x86_64 (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo -create /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/Binary/GolfAtlas /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/Binary/GolfAtlas -output /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/GolfAtlas
+
+ExtractAppIntentsMetadata (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name GolfAtlas --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator11.5.sdk --xcode-version 16F6 --platform-family watchOS --deployment-target 10.0 --bundle-identifier io.github.anokin90.golfatlas --output /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app --target-triple arm64-apple-watchos10.0-simulator --target-triple x86_64-apple-watchos10.0-simulator --binary-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/GolfAtlas --dependency-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas_dependency_info.dat --dependency-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas_dependency_info.dat --stringsdata-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --stringsdata-file /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.SwiftFileList --source-file-list /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.SwiftFileList --metadata-file-list /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/GolfAtlas.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/arm64/GolfAtlas.SwiftConstValuesFileList --swift-const-vals-list /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/Objects-normal/x86_64/GolfAtlas.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-26 10:33:47.499 appintentsmetadataprocessor[6295:21091] Starting appintentsmetadataprocessor export
+2026-12-26 10:33:47.656 appintentsmetadataprocessor[6295:21091] Extracted no relevant App Intents symbols, skipping writing output
+
+CopySwiftLibs /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/GolfAtlas.debug.dylib --scan-folder /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/Frameworks --scan-folder /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/PlugIns --scan-folder /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/SystemExtensions --scan-folder /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/Extensions --platform watchsimulator --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Intermediates.noindex/GolfAtlas.build/Debug-watchsimulator/GolfAtlas.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+RegisterExecutionPolicyException /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-RegisterExecutionPolicyException /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app
+
+Validate /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    builtin-validationUtility /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app (in target 'GolfAtlas' from project 'GolfAtlas')
+    cd /Users/runner/work/golf-atlas/golf-atlas/watch/apple
+    /usr/bin/touch -c /Users/runner/work/golf-atlas/golf-atlas/dd/Build/Products/Debug-watchsimulator/GolfAtlas.app
+
+** BUILD SUCCEEDED **
+
