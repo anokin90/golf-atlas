@@ -21,6 +21,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import io.github.anokin90.golfatlas.core.Detector
+import io.github.anokin90.golfatlas.core.Putting
 
 private val ears = LocationListener { Model.located(it) }
 
@@ -35,7 +36,7 @@ fun Context.follow(on: Boolean, every: Long = 1000) {
 
 // Runs during a round, so distances and swings carry on with the screen off
 class PlayService : Service(), SensorEventListener {
-    private val hand = HandlerThread("swings"); private val d = Detector(); private var lock: PowerManager.WakeLock? = null
+    private val hand = HandlerThread("swings"); private val d = Detector(); private val p = Putting(); private var lock: PowerManager.WakeLock? = null
 
     override fun onBind(i: Intent?): IBinder? = null
 
@@ -54,8 +55,9 @@ class PlayService : Service(), SensorEventListener {
     }
 
     override fun onSensorChanged(e: SensorEvent) {
-        if (!Model.feel) return; d.sens = Model.sens; val h = d.push(e.timestamp / 1e9, e.values[0].toDouble(), e.values[1].toDouble(), e.values[2].toDouble()) ?: return
-        Model.hit(h.peak, System.currentTimeMillis() - ((SystemClock.elapsedRealtimeNanos() / 1e9 - h.t) * 1000).toLong())
+        if (!Model.feel) return; d.sens = Model.sens; val t = e.timestamp / 1e9; val x = e.values[0].toDouble(); val y = e.values[1].toDouble(); val z = e.values[2].toDouble()
+        fun clock(at: Double) = System.currentTimeMillis() - ((SystemClock.elapsedRealtimeNanos() / 1e9 - at) * 1000).toLong()
+        d.push(t, x, y, z)?.let { Model.hit(it, clock(it.t)) }; val s = p.push(t, x, y, z); if (s != null && Model.byGreen) Model.putt(clock(s.t), s.again)
     }
     override fun onAccuracyChanged(s: Sensor?, a: Int) {}
 

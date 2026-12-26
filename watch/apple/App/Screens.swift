@@ -89,7 +89,7 @@ struct PlayView: View {
     @State private var page = 0
 
     var body: some View {
-        TabView(selection: $page) { Distances(page: $page).tag(0); ScoreView(page: $page).tag(1); MoreView().tag(2) }.tabViewStyle(.page)
+        TabView(selection: $page) { Distances(page: $page).tag(0); ScoreView(page: $page).tag(1); MoreView(page: $page).tag(2) }.tabViewStyle(.page)
         #if DEBUG
             .onReceive(m.objectWillChange) { DispatchQueue.main.async { if m.page > 0 { page = m.page } } }
         #endif
@@ -110,6 +110,7 @@ struct Distances: View {
                     if let b = y.back { side("Back", b) }
                     Text("\(y.middle)").font(.system(size: 66, weight: .heavy, design: .rounded)).monospacedDigit().foregroundStyle(dim ? .white : Color.flag).minimumScaleFactor(0.6).accessibilityLabel("\(y.middle) metres to the middle")
                     if let f = y.front { side("Front", f) }
+                    if let c = r.club(y.middle) { Text(c).font(.footnote).lineLimit(1) }
                 } else { Text(r.green() == nil || m.course == nil ? "No map for this hole" : m.here == nil ? "Finding you…" : "You’re not near this hole").multilineTextAlignment(.center).foregroundStyle(Color.quiet) }
                 Spacer(minLength: 0)
                 Button { withAnimation { page = 1 } } label: { HStack { Text(foot(r)).lineLimit(1).minimumScaleFactor(0.8); Spacer(); Text(r.scores[r.hole].map { "\($0)" } ?? "Score").bold() }.font(.footnote) }.buttonStyle(.bordered).controlSize(.small)
@@ -126,24 +127,29 @@ struct ScoreView: View {
 
     var body: some View {
         if let r = m.round {
-            let s = r.scores[r.hole], par = r.par[r.hole]
+            let g = r.fill(m.course), s = r.scores[r.hole], par = r.par[r.hole], v = s ?? g?.s, last = r.hole + 1 >= r.idx.count, n = r.shots(m.course).count
             ScrollView {
                 VStack(spacing: 6) {
-                    HStack { Button { m.turn(-1) } label: { Image(systemName: "chevron.left") }.disabled(r.hole == 0).accessibilityLabel("Previous hole"); Spacer(); VStack(spacing: 0) { Text("Hole \(r.label(r.hole))").font(.headline); Text("Par \(par)").font(.footnote).foregroundStyle(Color.quiet) }; Spacer(); Button { m.turn(1) } label: { Image(systemName: "chevron.right") }.disabled(r.hole + 1 >= r.idx.count).accessibilityLabel("Next hole") }.buttonStyle(.plain).font(.title3).padding(.horizontal, 6)
-                    HStack { step("minus", "One less") { m.setScore((s ?? par + 1) - 1) }; Text(s.map { $0 < 0 ? "P" : "\($0)" } ?? "–").font(.system(size: 46, weight: .heavy, design: .rounded)).monospacedDigit().frame(maxWidth: .infinity).foregroundStyle(s == nil ? Color.quiet : .white); step("plus", "One more") { m.setScore((s ?? par - 1) + 1) } }
-                    if s == nil, let n = r.likely(m.course) { Button("Felt \(r.shots(m.course).count), so \(n)?") { m.setScore(n) }.buttonStyle(.borderedProminent).foregroundStyle(.black).controlSize(.small) }
+                    HStack { Button { m.turn(-1) } label: { Image(systemName: "chevron.left") }.disabled(r.hole == 0).accessibilityLabel("Previous hole"); Spacer(); VStack(spacing: 0) { Text("Hole \(r.label(r.hole))").font(.headline); Text("Par \(par)").font(.footnote).foregroundStyle(Color.quiet) }; Spacer(); Button { m.turn(1) } label: { Image(systemName: "chevron.right") }.disabled(last).accessibilityLabel("Next hole") }.buttonStyle(.plain).font(.title3).padding(.horizontal, 6)
+                    HStack { step("minus", "One less") { m.setScore((v ?? par + 1) - 1) }; Text(v.map { $0 < 0 ? "P" : s == nil ? "\($0)?" : "\($0)" } ?? "–").font(.system(size: 46, weight: .heavy, design: .rounded)).monospacedDigit().frame(maxWidth: .infinity).foregroundStyle(v == nil ? Color.quiet : s == nil ? Color.flag : .white); step("plus", "One more") { m.setScore((v ?? par - 1) + 1) } }
                     Text("Putts").font(.footnote).foregroundStyle(Color.quiet)
-                    HStack(spacing: 4) { ForEach(0..<5) { n in Button { m.setPutts(n) } label: { Text("\(n)").frame(maxWidth: .infinity, minHeight: 34).background(r.putts[r.hole] == n ? Color.flag : Color(white: 0.18), in: RoundedRectangle(cornerRadius: 8)).foregroundStyle(r.putts[r.hole] == n ? .black : .white) }.buttonStyle(.plain) } }
-                    if s != nil, r.hole + 1 < r.idx.count { Button("Next hole") { m.turn(1); withAnimation { page = 0 } }.buttonStyle(.borderedProminent).foregroundStyle(.black) }
+                    HStack(spacing: 4) { ForEach(0..<5) { k in putt(k, on: r.putts[r.hole] == k, maybe: r.putts[r.hole] == nil && g?.u == k) } }
+                    if let v, !last || g != nil { Button(s == nil ? (last ? "Save \(v)" : "Save \(v), next hole") : last ? "Save" : "Next hole") { m.next(); if !last { withAnimation { page = 0 } } }.buttonStyle(.borderedProminent).foregroundStyle(.black) }
+                    if m.feel { HStack { Text("Shots felt").font(.footnote).foregroundStyle(Color.quiet); Spacer(); small("minus", "Take the last shot away") { m.dropShot() }.disabled(n == 0); Text("\(n)").font(.title3.bold()).monospacedDigit(); small("plus", "Add a shot from here") { m.addShot() }.disabled(m.here == nil) }.padding(.top, 4) }
                 }
             }
         }
     }
+    private func putt(_ k: Int, on: Bool, maybe: Bool) -> some View {
+        Button { m.setPutts(k) } label: { Text(maybe ? "\(k)?" : "\(k)").bold(maybe).frame(maxWidth: .infinity, minHeight: 34).background(on ? Color.flag : Color(white: 0.18), in: RoundedRectangle(cornerRadius: 8)).overlay { if maybe { RoundedRectangle(cornerRadius: 8).strokeBorder(Color.flag, lineWidth: 2) } }.foregroundStyle(on ? .black : maybe ? Color.flag : .white) }.buttonStyle(.plain)
+    }
+    private func small(_ i: String, _ l: String, _ f: @escaping () -> Void) -> some View { Button(action: f) { Image(systemName: i).font(.body.bold()).frame(width: 40, height: 40).background(Color(white: 0.18), in: Circle()) }.buttonStyle(.plain).accessibilityLabel(l) }
     private func step(_ i: String, _ l: String, _ f: @escaping () -> Void) -> some View { Button(action: f) { Image(systemName: i).font(.title2.bold()).frame(width: 46, height: 46).background(Color.sea, in: Circle()) }.buttonStyle(.plain).accessibilityLabel(l) }
 }
 
 struct MoreView: View {
     @EnvironmentObject var m: Model
+    @Binding var page: Int
     @State private var sure = false
 
     var body: some View {
@@ -154,8 +160,11 @@ struct MoreView: View {
                 PhoneLink(round: r)
                 Toggle("Feel my swings", isOn: $m.feel)
                 if let a = m.taught { VStack(alignment: .leading) { Text("Swing \(a.count + 1) of 3").bold(); Text("Make your normal swing. A tap on the wrist means it was felt").font(.footnote).foregroundStyle(Color.quiet) }; Button("Stop") { m.stopTeaching() } } else if m.feel { Button("Teach it my swing") { m.teach() } }
+                let open = r.toCheck(m.course)
+                if !open.isEmpty { Section("Filled in for you. Tap to check") { ForEach(open, id: \.self) { k in let g = r.fill(m.course, k); Button("Hole \(r.label(k)): \(g?.s ?? 0), \(g?.u ?? 0) \(g?.u == 1 ? "putt" : "putts")") { m.go(k); withAnimation { page = 1 } } } } }
+                if let t = m.tempo { Text(String(format: "Your tempo is %.1f to 1. Back %.2f s, down %.2f s", t.ratio, t.back, t.down)).font(.footnote).foregroundStyle(Color.quiet) }
                 Button("Finish round", role: .destructive) { sure = true }
-            }.confirmationDialog("Finish this round?", isPresented: $sure) { Button("Finish") { m.finish() } }
+            }.confirmationDialog("Finish this round?", isPresented: $sure) { Button(r.toCheck(m.course).isEmpty ? "Finish" : "Save them and finish") { m.finish() } }
         }
     }
 }

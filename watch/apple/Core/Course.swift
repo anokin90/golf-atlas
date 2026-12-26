@@ -68,6 +68,8 @@ struct Course {
         return Yards(front: d.min().map { Int($0.rounded()) }, middle: Int(g.mid.to(me).rounded()), back: d.max().map { Int($0.rounded()) })
     }
 
+    func on(_ green: Pt, _ q: Pt) -> Bool { let g = self.green(green); return g.edge.count > 2 ? Course.inside(q, g.edge) || q.to(g.mid) < 5 : q.to(g.mid) < 14 }
+
     static func shard(_ id: String) -> Int { var h: UInt32 = 0; for c in id.utf16 { h = h &* 31 &+ UInt32(c) }; return Int(h % 48) }
 
     static func rows(_ d: Data) -> [Row] {

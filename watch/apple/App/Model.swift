@@ -26,10 +26,11 @@ final class Prefs: Store {
     private let prefs = Prefs(), loc = CLLocationManager(), motion = CMMotionManager(), health = HKHealthStore(), queue = OperationQueue()
     private var live: Live?, workout: HKWorkoutSession?, loop: Task<Void, Never>?, all: [Row] = [], started = false, demo = false
     private lazy var detector = Box(Detector(sens: sens))
+    private var byGreen = false, mine = -1 // putts are only listened for by the green; mine: a hole the player scored by hand
     private var sens: Double { let v = UserDefaults.standard.double(forKey: "sens"); return v > 0 ? v : 1 }
 
     // Only the motion queue touches the detector inside
-    final class Box: @unchecked Sendable { var d: Detector; init(_ d: Detector) { self.d = d } }
+    final class Box: @unchecked Sendable { var d: Detector, p = Putting(); init(_ d: Detector) { self.d = d } }
 
     func start() async {
         if started { return }; started = true
@@ -80,12 +81,26 @@ final class Prefs: Store {
         loop = Task { [weak self] in while !Task.isCancelled { await self?.sync(); try? await Task.sleep(nanoseconds: 15_000_000_000) } }
     }
 
-    func finish() { guard let r = round else { return }; if r.thru > 0 { past = Array(([r] + past).prefix(8)); keepPast() }; let l = live; round = nil; stopFeeling(); workout?.end(); workout = nil; loop?.cancel(); loc.allowsBackgroundLocationUpdates = false; near(); Task { try? await l?.send() } }
+    func finish() {
+        guard var r = round else { return }; r.accept(course); for k in r.toCheck(course) { r.accept(course, k) }; if r.link != nil, let live { for k in r.idx.indices { live.score(r, k) } }
+        if r.thru > 0 { past = Array(([r] + past).prefix(8)); keepPast() }; let l = live; round = nil; stopFeeling(); workout?.end(); workout = nil; loop?.cancel(); loc.allowsBackgroundLocationUpdates = false; near(); Task { try? await l?.send() }
+    }
     private func keepPast() { if demo { return }; prefs.set("past", text(past.map(\.json))) }
     private func save() { if demo { return }; prefs.set("round", round.map { text($0.json) }) }
 
-    func setScore(_ v: Int?) { guard var r = round else { return }; r.scores[r.hole] = v.map { max(1, min(30, $0)) }; round = r; tell() }
+    func setScore(_ v: Int) { guard var r = round else { return }; r.scores[r.hole] = max(1, min(30, v)); mine = r.hole; round = r; tell() }
     func setPutts(_ v: Int) { guard var r = round else { return }; r.putts[r.hole] = v; round = r; tell() }
+    // Keep what is showing and move on. A score the player changed also tunes how firm the swing detector is
+    func next() {
+        guard var r = round else { return }; r.accept(course); let n = r.shots(course).count
+        if mine == r.hole, feel, n > 0, let s = r.scores[r.hole], let u = r.putts[r.hole], s > u { let v = Detector.learn(sens, s - u, n); UserDefaults.standard.set(v, forKey: "sens"); queue.addOperation { [box = detector] in box.d.sens = v } }
+        mine = -1; round = r; tell(); turn(1)
+    }
+    func go(_ k: Int) { if let r = round { turn(k - r.hole) } }
+    // A shot it missed, or one that wasn't
+    func addShot() { guard var r = round, let h = here else { return }; let s = Swing(t: Int(Date().timeIntervalSince1970 * 1000), lat: h.coordinate.latitude, lon: h.coordinate.longitude, peak: 0, hole: r.hole); r.felt(s); round = r; live?.swing(r, s); send() }
+    func dropShot() { guard var r = round else { return }; let a = r.drop(course); round = r; for s in a { live?.drop(r, s) }; send() }
+    private func send() { if round?.link != nil, let live { Task { try? await live.send() } } }
     private func tell() { guard let r = round, r.link != nil, let live else { return }; live.score(r, r.hole); Task { try? await live.send() } }
     func turn(_ by: Int) { guard var r = round else { return }; let n = r.hole + by; if r.idx.indices.contains(n) { if by < 0 { r.stay = n }; r.hole = n; round = r } }
 
@@ -110,8 +125,10 @@ final class Prefs: Store {
         guard feel, motion.isDeviceMotionAvailable, !motion.isDeviceMotionActive else { return }
         motion.deviceMotionUpdateInterval = 0.02; let box = detector
         motion.startDeviceMotionUpdates(to: queue) { [weak self] v, _ in
-            guard let v, let h = box.d.push(v.timestamp, v.rotationRate.x, v.rotationRate.y, v.rotationRate.z) else { return }
-            let t = Date().addingTimeInterval(h.t - ProcessInfo.processInfo.systemUptime); Task { @MainActor in self?.hit(h.peak, t) }
+            guard let v else { return }; let r = v.rotationRate
+            func clock(_ t: Double) -> Date { Date().addingTimeInterval(t - ProcessInfo.processInfo.systemUptime) }
+            if let h = box.d.push(v.timestamp, r.x, r.y, r.z) { let t = clock(h.t); Task { @MainActor in self?.hit(h, t) } }
+            if let s = box.p.push(v.timestamp, r.x, r.y, r.z) { let t = clock(s.t); Task { @MainActor in self?.putt(t, s.again) } }
         }
     }
     private func stopFeeling() { motion.stopDeviceMotionUpdates() }
@@ -119,12 +136,19 @@ final class Prefs: Store {
     func teach() { taught = []; if !motion.isDeviceMotionActive { feel = true }; queue.addOperation { [box = detector] in box.d.sens = 0.55 } }
     func stopTeaching() { taught = nil; let s = sens; queue.addOperation { [box = detector] in box.d.sens = s } }
 
-    func hit(_ peak: Double, _ t: Date) {
-        felt = Date(); WKInterfaceDevice.current().play(.click)
+    func hit(_ g: Hit, _ t: Date) {
+        let peak = g.peak; felt = Date(); WKInterfaceDevice.current().play(.click)
         if var a = taught { a.append(peak); taught = a; if a.count == 3 { UserDefaults.standard.set(Detector.teach(a), forKey: "sens"); stopTeaching(); WKInterfaceDevice.current().play(.success) }; return }
         guard var r = round, let h = here, h.horizontalAccuracy >= 0, h.horizontalAccuracy < 40, Date().timeIntervalSince(h.timestamp) < 60 else { return }
-        let s = Swing(t: Int(t.timeIntervalSince1970 * 1000), lat: h.coordinate.latitude, lon: h.coordinate.longitude, peak: peak, hole: r.hole); r.swings.append(s); round = r; live?.swing(r, s)
+        let s = Swing(t: Int(t.timeIntervalSince1970 * 1000), lat: h.coordinate.latitude, lon: h.coordinate.longitude, peak: peak, hole: r.hole, tempo: cents(g.tempo), bt: cents(g.bt), dt: cents(g.dt)); r.felt(s); round = r; live?.swing(r, s)
     }
+    func putt(_ t: Date, _ again: Bool) {
+        guard byGreen, taught == nil, var r = round, let h = here, h.horizontalAccuracy >= 0, h.horizontalAccuracy < 40, r.swings.contains(where: { $0.hole == r.hole && !$0.putt }) else { return }
+        let s = Swing(t: Int(t.timeIntervalSince1970 * 1000), lat: h.coordinate.latitude, lon: h.coordinate.longitude, peak: 0, hole: r.hole, putt: true); let old = r.felt(s, again: again); round = r; if let old { live?.drop(r, old) }; live?.swing(r, s)
+    }
+    private func cents(_ v: Double) -> Double { (v * 100).rounded() / 100 }
+    // Going back and coming down, over this round's full swings
+    var tempo: (ratio: Double, back: Double, down: Double)? { let a = round?.swings.filter { $0.tempo > 0 } ?? []; if a.isEmpty { return nil }; let b = a.map(\.bt).reduce(0, +) / Double(a.count), d = a.map(\.dt).reduce(0, +) / Double(a.count); return (b / max(d, 0.05), b, d) }
 
     #if DEBUG
     // Fills the screens for a picture, using the real course files: -demo map, score, more or home
@@ -134,8 +158,9 @@ final class Prefs: Store {
         guard let row = all.first(where: { $0.name.hasPrefix("Royal Melbourne") }), let c = await cards(row).first else { note = "No course file"; return }
         begin(row, c); workout = nil; guard var r = round, let k = course, let g = r.green(4), let t = r.tee(4) else { return }
         func place(_ p: Pt) -> CLLocation { CLLocation(coordinate: .init(latitude: k.lat + p.y / 110600, longitude: k.lon + p.x / (111320 * cos(k.lat * .pi / 180))), altitude: 0, horizontalAccuracy: 4, verticalAccuracy: 4, timestamp: Date()) }
-        r.hole = 4; for i in 0..<4 { r.scores[i] = r.par[i] + (i % 2) }; let a = place(t); r.swings = [Swing(t: 1, lat: a.coordinate.latitude, lon: a.coordinate.longitude, peak: 17, hole: 4)]; r.others = [Other(name: "Bob", gross: 19, toPar: 3, thru: 4)]; r.link = Link(rid: "x", code: "BN3FUD", pid: "p0"); round = r
-        here = place(Pt(t.x + (g.x - t.x) * 0.25, t.y + (g.y - t.y) * 0.25)); page = ["map": 0, "score": 1, "more": 2][what] ?? 0; objectWillChange.send()
+        r.hole = 4; for i in 0..<4 { r.scores[i] = r.par[i] + (i % 2) }; let a = place(t); r.swings = [Swing(t: 1, lat: a.coordinate.latitude, lon: a.coordinate.longitude, peak: 17, hole: 4, tempo: 3.1, bt: 0.86, dt: 0.28)]; r.bag = Round.clubs("Driver|205;7 iron|140;5 iron|160;3 wood|185;Pitching wedge|105"); r.others = [Other(name: "Bob", gross: 19, toPar: 3, thru: 4)]; r.link = Link(rid: "x", code: "BN3FUD", pid: "p0"); var f = 0.25
+        if what == "score" { let b = place(Pt(g.x, g.y - 25)); r.scores[2] = nil; r.swings += [Swing(t: 2, lat: b.coordinate.latitude, lon: b.coordinate.longitude, peak: 13, hole: 4), Swing(t: 3, lat: a.coordinate.latitude, lon: a.coordinate.longitude, peak: 13, hole: 2)]; r.reached = 4; f = 1 }
+        round = r; here = place(Pt(t.x + (g.x - t.x) * f, t.y + (g.y - t.y) * f)); page = ["map": 0, "score": 1, "more": 2][what] ?? 0; objectWillChange.send()
     }
     #endif
 }
@@ -145,7 +170,9 @@ extension Model: CLLocationManagerDelegate {
         guard let l = a.last else { return }
         Task { @MainActor in
             if demo { return }; here = l; if round == nil { near(); if !rows.isEmpty { loc.stopUpdatingLocation() }; return }
-            if var r = round, l.horizontalAccuracy < 25, r.walkedOn(course, l.coordinate.latitude, l.coordinate.longitude) { round = r; WKInterfaceDevice.current().play(.directionUp) }
+            guard var r = round else { return }; let was = (r.hole, r.reached)
+            if let c = course, let g = r.green() { byGreen = l.horizontalAccuracy < 40 && c.at(l.coordinate.latitude, l.coordinate.longitude).to(c.green(g).mid) < 35 } else { byGreen = false }
+            if l.horizontalAccuracy < 25 { let on = r.walkedOn(course, l.coordinate.latitude, l.coordinate.longitude); if (r.hole, r.reached) != was { round = r }; if on { WKInterfaceDevice.current().play(.directionUp) } }
         }
     }
     nonisolated func locationManager(_ m: CLLocationManager, didFailWithError e: Error) {}

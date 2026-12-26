@@ -28,6 +28,8 @@ const Swing = (() => {
       return { t: t0, peak: Math.round(peak * 10) / 10, back: Math.round(back * 100) / 100, down: Math.round(down * 100) / 100, bt: Math.round(tb * 100) / 100, dt: Math.round(td * 100) / 100, tempo: Math.round(tb / Math.max(td, .05) * 10) / 10 };
     }
   }
+  // A hole you scored yourself shows whether swings were missed or invented: lean a little the other way, never far
+  const learn = (sens, shots, felt) => Math.round(Math.max(.55, Math.min(1.6, sens * (felt < shots ? .97 : felt > shots ? 1.03 : 1))) * 1000) / 1000;
   // Three of the player's own swings set how firm the detector is. The slowest counts, with a margin
   const teach = peaks => peaks.length < 3 ? 1 : Math.round(Math.max(.55, Math.min(1.6, Math.min(...peaks) * .6 / RULES.peak)) * 100) / 100;
 
@@ -133,6 +135,6 @@ const Swing = (() => {
   }
   // Which side of the hole's line a ball lies: under 0 left, over 0 right
   function side(q, line) { let b = 1e9, s = 0; for (let i = 1; i < line.length; i++) { const [a, c] = [line[i - 1], line[i]], dx = c[0] - a[0], dy = c[1] - a[1], f = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))), d = D(q, [a[0] + f * dx, a[1] + f * dy]); if (d < b) { b = d; s = dx * (q[1] - a[1]) - dy * (q[0] - a[0]) > 0 ? -d : d; } } return s; }
-  return { RULES, PUTT, Detector, Putting, teach, shots, stops, place, putting, likely, tally, side };
+  return { RULES, PUTT, Detector, Putting, teach, learn, shots, stops, place, putting, likely, tally, side };
 })();
 if (typeof module !== 'undefined') module.exports = Swing;

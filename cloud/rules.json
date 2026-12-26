@@ -170,6 +170,7 @@
             "uid": { ".validate": "newData.isString() && (newData.val() === auth.uid || newData.val() === data.val())" },
             "dh": { ".validate": "newData.isNumber() && newData.val() >= -20 && newData.val() <= 80" },
             "o": { ".validate": "newData.isNumber()" },
+            "bag": { ".validate": "newData.isString() && newData.val().length <= 900" },
             "$other": { ".validate": false }
           }
         },
@@ -198,6 +199,10 @@
               "lat": { ".validate": "newData.isNumber() && newData.val() >= -60 && newData.val() <= 0" },
               "lon": { ".validate": "newData.isNumber() && newData.val() >= 90 && newData.val() <= 170" },
               "peak": { ".validate": "newData.isNumber()" },
+              "putt": { ".validate": "newData.isBoolean()" },
+              "tempo": { ".validate": "newData.isNumber()" },
+              "bt": { ".validate": "newData.isNumber()" },
+              "dt": { ".validate": "newData.isNumber()" },
               "$other": { ".validate": false }
             }
           }

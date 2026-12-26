@@ -28,6 +28,8 @@ class Course(val id: String, val lat: Double, val lon: Double, private val green
         return if (b < 0) p to listOf(p) else mids[b] to greens[b]
     }
 
+    fun on(green: Pt, q: Pt): Boolean { val (mid, edge) = green(green); return if (edge.size > 2) inside(q, edge) || q.to(mid) < 5 else q.to(mid) < 14 }
+
     fun yards(green: Pt, me: Pt): Yards {
         val (mid, edge) = green(green); val d = if (edge.size > 2) edge.map { it.to(me) } else null
         return Yards(d?.min()?.roundToInt(), mid.to(me).roundToInt(), d?.max()?.roundToInt())

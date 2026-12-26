@@ -22,6 +22,7 @@ import java.time.LocalDate
 import java.util.concurrent.Executors
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.roundToInt
 
 class App : Application() { override fun onCreate() { super.onCreate(); Model.start(this) } }
@@ -40,6 +41,7 @@ object Model {
     var round by mutableStateOf<Round?>(null); var course by mutableStateOf<Course?>(null); var here by mutableStateOf<Location?>(null)
     var past by mutableStateOf<List<Round>>(emptyList()); var online by mutableStateOf(false); var taught by mutableStateOf<List<Double>?>(null); var feel by mutableStateOf(true); var page by mutableIntStateOf(0)
     val sens get() = if (taught != null) .55 else prefs.getFloat("sens", 1f).toDouble()
+    @Volatile var byGreen = false; private var mine = -1 // putts are only listened for by the green; mine: a hole the player scored by hand
 
     fun start(a: Application) {
         app = a; feel = prefs.getBoolean("feel", true)
@@ -67,7 +69,8 @@ object Model {
     fun away(r: Row): String { val h = here ?: return ""; val d = Course.away(h.latitude, h.longitude, r); return if (d < 1.5) "You’re here" else "${d.roundToInt()} km" }
 
     fun located(l: Location) {
-        if (demo) return; here = l; val r = round; if (r == null) { near(); return }
+        if (demo) return; here = l; val r = round; if (r == null) { byGreen = false; near(); return }
+        val g = r.green(); val c = course; byGreen = g != null && c != null && l.accuracy < 40 && c.at(l.latitude, l.longitude).to(c.green(g).first) < 35
         if (l.accuracy < 25 && r.walkedOn(course, l.latitude, l.longitude)) { save(); buzz(120) }
     }
 
@@ -84,12 +87,23 @@ object Model {
     fun sit(s: Shared, pid: String, bad: (String) -> Unit) = online({ r: Round -> round = r; load(r.courseId) {}; play() }, bad) { it.seat(s, pid) }
     fun sendToPhone(r: Round, bad: (String) -> Unit) = online({ _: Unit -> save(); keepPast() }, bad) { it.host(r, ""); it.send() }
 
-    fun finish() { val r = round ?: return; if (r.thru > 0) { past = (listOf(r) + past).take(8); keepPast() }; round = null; save(); app.stopService(Intent(app, PlayService::class.java)); near(); live?.let { l -> net.execute { runCatching { l.send() } } } }
+    fun finish() { val r = round ?: return; r.accept(course); r.toCheck(course).forEach { r.accept(course, it) }; r.link?.let { live?.let { l -> r.idx.indices.forEach { k -> l.score(r, k) } } }; if (r.thru > 0) { past = (listOf(r) + past).take(8); keepPast() }; round = null; save(); app.stopService(Intent(app, PlayService::class.java)); near(); live?.let { l -> net.execute { runCatching { l.send() } } } }
     private fun keepPast() { tick++; if (!demo) store.set("past", JSONArray(past.map { it.json() }).toString()) }
     private fun save() { tick++; if (!demo) store.set("round", round?.json()?.toString()) }
 
-    fun setScore(v: Int) { val r = round ?: return; r.scores[r.hole] = v.coerceIn(1, 30); told(r) }
+    fun setScore(v: Int) { val r = round ?: return; r.scores[r.hole] = v.coerceIn(1, 30); mine = r.hole; told(r) }
     fun setPutts(v: Int) { val r = round ?: return; r.putts[r.hole] = v; told(r) }
+    // Keep what is showing and move on. A score the player changed also tunes how firm the swing detector is
+    fun next() {
+        val r = round ?: return; r.accept(course); val s = r.scores[r.hole]; val u = r.putts[r.hole]; val n = r.shots(course).size
+        if (mine == r.hole && feel && n > 0 && s != null && u != null && s > u) prefs.edit().putFloat("sens", Detector.learn(sens, s - u, n).toFloat()).apply()
+        mine = -1; told(r); if (r.hole + 1 < r.idx.size) turn(1)
+    }
+    fun go(k: Int) { val r = round ?: return; turn(k - r.hole) }
+    // A shot it missed, or one that wasn't
+    fun addShot() { val r = round ?: return; val h = here ?: return; val s = Swing(System.currentTimeMillis(), h.latitude, h.longitude, .0, r.hole); r.felt(s); live?.swing(r, s); send(); save() }
+    fun dropShot() { val r = round ?: return; val a = r.drop(course); live?.let { l -> a.forEach { l.drop(r, it) } }; send(); save() }
+    private fun send() { val l = live ?: return; if (round?.link != null) net.execute { runCatching { l.send() } } }
     private fun told(r: Round) { save(); if (r.link != null) live?.let { l -> l.score(r, r.hole); net.execute { runCatching { l.send() } } } }
     fun turn(by: Int) { val r = round ?: return; val n = r.hole + by; if (n in r.idx.indices) { if (by < 0) r.stay = n; r.hole = n; save() } }
     private fun sync() { val l = live ?: return; val r = round; val k = r?.link; if (!l.on) return; net.execute { runCatching { l.send(); if (k != null) { val v = l.get("rounds/${k.rid}") as? JSONObject; if (v != null) main.post { if (round === r && l.merge(r, v)) save() } } } } }
@@ -102,11 +116,18 @@ object Model {
     /* ---------- swings ---------- */
     fun feel(on: Boolean) { feel = on; prefs.edit().putBoolean("feel", on).apply() }
     fun teach() { feel(true); taught = emptyList() }
-    fun hit(peak: Double, t: Long) = main.post {
-        buzz(40); val a = taught; if (a != null) { val b = a + peak; if (b.size == 3) { prefs.edit().putFloat("sens", Detector.teach(b).toFloat()).apply(); taught = null; buzz(200) } else taught = b; return@post }
+    fun hit(g: Hit, t: Long) = main.post {
+        val peak = g.peak; buzz(40); val a = taught; if (a != null) { val b = a + peak; if (b.size == 3) { prefs.edit().putFloat("sens", Detector.teach(b).toFloat()).apply(); taught = null; buzz(200) } else taught = b; return@post }
         val r = round ?: return@post; val h = here ?: return@post; if (h.accuracy > 40 || System.currentTimeMillis() - h.time > 60000) return@post
-        val s = Swing(t, h.latitude, h.longitude, peak, r.hole); r.swings.add(s); live?.swing(r, s); save()
+        val s = Swing(t, h.latitude, h.longitude, peak, r.hole, false, cents(g.tempo), cents(g.bt), cents(g.dt)); r.felt(s); live?.swing(r, s); save()
     }
+    fun putt(t: Long, again: Boolean) = main.post {
+        val r = round ?: return@post; val h = here ?: return@post; if (taught != null || h.accuracy > 40 || r.swings.none { it.hole == r.hole && !it.putt }) return@post
+        val s = Swing(t, h.latitude, h.longitude, .0, r.hole, true); val old = r.felt(s, again); live?.let { l -> old?.let { l.drop(r, it) }; l.swing(r, s) }; save()
+    }
+    private fun cents(v: Double) = (v * 100).roundToInt() / 100.0
+    // Going back and coming down, over this round's full swings
+    val tempo: Triple<Double, Double, Double>? get() { val a = round?.swings?.filter { it.tempo > 0 } ?: return null; if (a.isEmpty()) return null; val b = a.map { it.bt }.average(); val d = a.map { it.dt }.average(); return Triple(b / max(d, .05), b, d) }
     private fun buzz(ms: Long) { app.getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)) }
 
     // Fills the screens for a picture, using the real course files, and saves nothing: --es demo map, score, more or home
@@ -122,7 +143,8 @@ object Model {
         begin(row, k); val r = round ?: return; val g = r.green(4) ?: return; val t = r.tee(4) ?: return
         fun at(p: Pt): Location = place(c.lat + p.y / 110600, c.lon + p.x / (111320 * cos(c.lat * PI / 180)))
         r.hole = 4; for (i in 0..3) r.scores[i] = r.par[i] + i % 2
-        val a = at(t); r.swings.add(Swing(1, a.latitude, a.longitude, 17.0, 4)); r.others = listOf(Other("Bob", 19, 3, 4)); r.link = Link("x", "BN3FUD", "p0")
-        here = at(Pt(t.x + (g.x - t.x) * .25, t.y + (g.y - t.y) * .25)); page = mapOf("score" to 1, "more" to 2)[what] ?: 0; tick++
+        val a = at(t); r.swings.add(Swing(1, a.latitude, a.longitude, 17.0, 4, false, 3.1, .86, .28)); r.bag = listOf("Driver" to 205, "7 iron" to 140, "5 iron" to 160, "3 wood" to 185, "Pitching wedge" to 105); r.others = listOf(Other("Bob", 19, 3, 4)); r.link = Link("x", "BN3FUD", "p0")
+        val f = if (what == "score") { val b = at(Pt(g.x, g.y - 25)); r.scores[2] = null; r.swings.add(Swing(2, b.latitude, b.longitude, 13.0, 4)); r.swings.add(Swing(3, a.latitude, a.longitude, 13.0, 2)); r.reached = 4; 1.0 } else .25
+        here = at(Pt(t.x + (g.x - t.x) * f, t.y + (g.y - t.y) * f)); page = mapOf("score" to 1, "more" to 2)[what] ?: 0; tick++
     }
 }

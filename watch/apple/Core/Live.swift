@@ -82,7 +82,9 @@ struct Shared {
     func seat(_ s: Shared, _ pid: String) throws -> Round {
         func inner(_ k: String) -> JSON? { ((s.v["meta"] as? JSON)?[k] as? String).flatMap { parse(Data($0.utf8)) as? JSON } }
         guard let c = inner("card"), let k = inner("course"), var r = Round(json: ["courseId": k["id"] as? String ?? "", "course": k["name"] as? String ?? "", "state": k["st"] as? String ?? "", "date": (s.v["meta"] as? JSON)?["date"] as? String ?? "", "card": c]) else { throw Refused("That round can’t be read here") }
-        r.link = Link(rid: s.rid, code: s.code, pid: pid); _ = merge(&r, s.v); r.hole = r.scores.firstIndex { $0 == nil } ?? 0; return r
+        r.link = Link(rid: s.rid, code: s.code, pid: pid); _ = merge(&r, s.v)
+        if let p = (s.v["players"] as? [String: JSON])?[pid] { r.bag = Round.clubs(p["bag"] as? String ?? ""); if let h = num(p["dh"]) { r.extra = 0.45 + max(0, h) * 0.045 } }
+        r.hole = r.scores.firstIndex { $0 == nil } ?? 0; return r
     }
 
     // Put a round that began on the watch online, so the phone can join it as this player
@@ -94,12 +96,17 @@ struct Shared {
     }
 
     func score(_ r: Round, _ k: Int) { guard let l = r.link else { return }; var u: JSON = [:]; if let v = r.scores[k] { u["rounds/\(l.rid)/scores/\(l.pid)/h\(k)"] = v }; if let v = r.putts[k] { u["rounds/\(l.rid)/putts/\(l.pid)/h\(k)"] = v }; if !u.isEmpty { write(u) } }
-    func swing(_ r: Round, _ s: Swing) { guard let l = r.link else { return }; write(["rounds/\(l.rid)/swings/\(l.pid)/s\(s.t)": ["t": Double(s.t) / 1000, "lat": s.lat, "lon": s.lon, "peak": (s.peak * 10).rounded() / 10] as JSON]) }
+    func swing(_ r: Round, _ s: Swing) { guard let l = r.link else { return }; 
+        var o: JSON = ["t": Double(s.t) / 1000, "lat": s.lat, "lon": s.lon, "peak": (s.peak * 10).rounded() / 10]; if s.putt { o["putt"] = true }; if s.tempo > 0 { o["tempo"] = s.tempo; o["bt"] = s.bt; o["dt"] = s.dt }
+        write(["rounds/\(l.rid)/swings/\(l.pid)/s\(s.t)": o])
+    }
+    func drop(_ r: Round, _ s: Swing) { guard let l = r.link else { return }; write(["rounds/\(l.rid)/swings/\(l.pid)/s\(s.t)": NSNull()]) }
 
     // A score still waiting to be sent from this watch wins over what came in
     func merge(_ r: inout Round, _ v: JSON) -> Bool {
         guard let l = r.link else { return false }; var ch = false; let all = v["scores"] as? [String: JSON] ?? [:], mine = all[l.pid] ?? [:]
         for k in r.idx.indices where out["rounds/\(l.rid)/scores/\(l.pid)/h\(k)"] == nil { let n = int(mine["h\(k)"]); if r.scores[k] != n { r.scores[k] = n; ch = true } }
+        let pt = (v["putts"] as? [String: JSON])?[l.pid]; for k in r.idx.indices where r.putts[k] == nil { if let n = int(pt?["h\(k)"]) { r.putts[k] = n; ch = true } }
         let o = Shared(rid: l.rid, code: l.code, v: v).people.filter { $0.pid != l.pid }.map { p -> Other in
             let got = r.par.enumerated().compactMap { k, par in int(all[p.pid]?["h\(k)"]).flatMap { $0 > 0 ? ($0, par) : nil } }
             return Other(name: p.name, gross: got.reduce(0) { $0 + $1.0 }, toPar: got.reduce(0) { $0 + $1.0 - $1.1 }, thru: got.count)

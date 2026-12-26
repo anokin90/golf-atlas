@@ -6,6 +6,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.security.SecureRandom
+import kotlin.math.max
 
 interface Store { fun get(k: String): String?; fun set(k: String, v: String?) }
 class Refused(m: String) : Exception(m)
@@ -69,6 +70,7 @@ class Live(cfg: JSONObject, private val store: Store) {
     fun seat(s: Shared, pid: String): Round {
         val m = s.v.getJSONObject("meta"); val course = JSONObject(m.getString("course")); val c = JSONObject(m.getString("card")); val x = c.getJSONArray("idx")
         val r = Round(course.optString("id"), course.optString("name"), course.optString("st"), m.getString("date"), Course.card(c), (0 until x.length()).map { x.getInt(it) }); r.link = Link(s.rid, s.code, pid); merge(r, s.v)
+        s.v.optJSONObject("players")?.optJSONObject(pid)?.let { p -> r.bag = Round.clubs(p.optString("bag")); if (p.has("dh")) r.extra = .45 + max(.0, p.getDouble("dh")) * .045 }
         r.hole = r.scores.indexOfFirst { it == null }.coerceAtLeast(0); return r
     }
 
@@ -82,13 +84,15 @@ class Live(cfg: JSONObject, private val store: Store) {
     }
 
     fun score(r: Round, k: Int) { val l = r.link ?: return; val u = HashMap<String, Any>(); r.scores[k]?.let { u["rounds/${l.rid}/scores/${l.pid}/h$k"] = it }; r.putts[k]?.let { u["rounds/${l.rid}/putts/${l.pid}/h$k"] = it }; if (u.isNotEmpty()) write(u) }
-    fun swing(r: Round, s: Swing) { val l = r.link ?: return; write(mapOf("rounds/${l.rid}/swings/${l.pid}/s${s.t}" to JSONObject().put("t", s.t / 1000.0).put("lat", s.lat).put("lon", s.lon).put("peak", Math.round(s.peak * 10) / 10.0))) }
+    fun swing(r: Round, s: Swing) { val l = r.link ?: return; write(mapOf("rounds/${l.rid}/swings/${l.pid}/s${s.t}" to JSONObject().put("t", s.t / 1000.0).put("lat", s.lat).put("lon", s.lon).put("peak", Math.round(s.peak * 10) / 10.0).also { o -> if (s.putt) o.put("putt", true); if (s.tempo > 0) o.put("tempo", s.tempo).put("bt", s.bt).put("dt", s.dt) })) }
+    fun drop(r: Round, s: Swing) { val l = r.link ?: return; write(mapOf("rounds/${l.rid}/swings/${l.pid}/s${s.t}" to JSONObject.NULL)) }
     fun pull(r: Round): Boolean { val l = r.link ?: return false; return merge(r, get("rounds/${l.rid}") as? JSONObject ?: return false) }
 
     // A score still waiting to be sent from this watch wins over what came in
     fun merge(r: Round, v: JSONObject): Boolean {
         val l = r.link ?: return false; var ch = false; val all = v.optJSONObject("scores"); val mine = all?.optJSONObject(l.pid)
         for (k in r.idx.indices) { if (synchronized(out) { out.containsKey("rounds/${l.rid}/scores/${l.pid}/h$k") }) continue; val n = if (mine?.has("h$k") == true) mine.getInt("h$k") else null; if (r.scores[k] != n) { r.scores[k] = n; ch = true } }
+        val pt = v.optJSONObject("putts")?.optJSONObject(l.pid); for (k in r.idx.indices) if (r.putts[k] == null && pt?.has("h$k") == true) { r.putts[k] = pt.getInt("h$k"); ch = true }
         val o = Shared(l.rid, l.code, v).people.filter { it.first != l.pid }.map { (pid, p) -> val s = all?.optJSONObject(pid); val got = r.par.withIndex().mapNotNull { (k, par) -> s?.optInt("h$k")?.takeIf { it > 0 }?.let { it to par } }; Other(p.getString("name"), got.sumOf { it.first }, got.sumOf { it.first - it.second }, got.size) }
         if (o != r.others) { r.others = o; ch = true }; return ch
     }
