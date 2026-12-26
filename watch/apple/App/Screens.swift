@@ -130,7 +130,7 @@ struct ScoreView: View {
             let g = r.fill(m.course), s = r.scores[r.hole], par = r.par[r.hole], v = s ?? g?.s, last = r.hole + 1 >= r.idx.count, n = r.shots(m.course).count
             ScrollView {
                 VStack(spacing: 6) {
-                    HStack { Button { m.turn(-1) } label: { Image(systemName: "chevron.left") }.disabled(r.hole == 0).accessibilityLabel("Previous hole"); Spacer(); VStack(spacing: 0) { Text("Hole \(r.label(r.hole))").font(.headline); Text("Par \(par)").font(.footnote).foregroundStyle(Color.quiet) }; Spacer(); Button { m.turn(1) } label: { Image(systemName: "chevron.right") }.disabled(last).accessibilityLabel("Next hole") }.buttonStyle(.plain).font(.title3).padding(.horizontal, 6)
+                    HStack { Button { m.turn(-1) } label: { Image(systemName: "chevron.left") }.disabled(r.hole == 0).accessibilityLabel("Previous hole"); Spacer(); Text("Hole \(r.label(r.hole)), par \(par)").font(.headline); Spacer(); Button { m.turn(1) } label: { Image(systemName: "chevron.right") }.disabled(last).accessibilityLabel("Next hole") }.buttonStyle(.plain).font(.title3).padding(.horizontal, 6)
                     HStack { step("minus", "One less") { m.setScore((v ?? par + 1) - 1) }; Text(v.map { $0 < 0 ? "P" : s == nil ? "\($0)?" : "\($0)" } ?? "–").font(.system(size: 46, weight: .heavy, design: .rounded)).monospacedDigit().frame(maxWidth: .infinity).foregroundStyle(v == nil ? Color.quiet : s == nil ? Color.flag : .white); step("plus", "One more") { m.setScore((v ?? par - 1) + 1) } }
                     Text("Putts").font(.footnote).foregroundStyle(Color.quiet)
                     HStack(spacing: 4) { ForEach(0..<5) { k in putt(k, on: r.putts[r.hole] == k, maybe: r.putts[r.hole] == nil && g?.u == k) } }
