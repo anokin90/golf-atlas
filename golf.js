@@ -94,7 +94,7 @@ const Golf = (() => {
 
   // Walk the rounds in date order. Two nine-hole rounds make one score.
   function handicap(rounds, sex) {
-    const list = rounds.filter(r => r.done && r.idx.length >= 9 && complete(r)).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.t || 0) - (b.t || 0));
+    const list = rounds.filter(r => r.done && !r.team && r.idx.length >= 9 && complete(r)).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.t || 0) - (b.t || 0));
     const diffs = [], who = [], steps = [], per = {};
     let cur = null, nine = null, approx = false;
     for (const r of list) {
@@ -125,7 +125,7 @@ const Golf = (() => {
   function stats(rounds) {
     const o = { rounds: 0, holes: 0, dist: [0, 0, 0, 0, 0, 0], byPar: { 3: [0, 0], 4: [0, 0], 5: [0, 0] }, fw: [0, 0, 0, 0], gir: [0, 0], putts: [0, 0], three: 0, scr: [0, 0], sand: [0, 0], pen: 0, eighteen: [] };
     for (const r of rounds) {
-      if (!r.done) continue;
+      if (!r.done || r.team) continue; // a team's score is not this player's
       o.rounds++;
       const p = r.players[0], par = parOf(r), t = tally(r, p);
       if (r.idx.length === 18 && complete(r)) o.eighteen.push({ id: r.id, date: r.date, gross: t.gross, to: t.to, course: r.course });

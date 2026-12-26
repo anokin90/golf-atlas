@@ -26,7 +26,7 @@ a{color:var(--teal)}
 claude-header{grid-area:head;display:flex;align-items:center;gap:10px;background:var(--sea);color:#fff;margin:0 calc(-1*var(--sr)) 0 calc(-1*var(--sl));padding:calc(8px + var(--st)) calc(12px + var(--sr)) 8px calc(16px + var(--sl));--claude-color:#fff;--claude-background:transparent}
 claude-header b{font-weight:800;font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 claude-header button{background:none;border:0;color:#fff;padding:0 8px;min-width:44px}
-nav{grid-area:nav;display:grid;margin:0 calc(-1*var(--sr)) 0 calc(-1*var(--sl));padding:0 var(--sr) var(--sb) var(--sl);grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line)}
+nav{grid-area:nav;display:grid;margin:0 calc(-1*var(--sr)) 0 calc(-1*var(--sl));padding:0 var(--sr) var(--sb) var(--sl);grid-template-columns:repeat(6,1fr);background:var(--card);border-top:1px solid var(--line)}
 nav a{display:grid;justify-items:center;gap:2px;padding:8px 0 7px;color:var(--dim);text-decoration:none;font-size:13px;font-weight:600}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav a[aria-current]{color:var(--teal)}nav a[aria-current] svg .f{fill:currentColor}
@@ -116,7 +116,7 @@ section>.pad>*{min-width:0}
  #v-play.full{height:max(100%,500px);display:flex;flex-direction:column}
  .full>.mini{display:grid;grid-template-columns:auto minmax(0,1fr) 150px;gap:0 10px;align-items:center;padding:4px 12px 4px 14px}.mini>b{font-size:42px;line-height:1;font-weight:800;letter-spacing:-.03em;padding-top:.08em}.mini>span{font-size:14px;line-height:1.25;font-weight:600}.mini .seg button{min-height:40px}
  .full>.pad{flex:1;min-height:0;padding:0!important;display:flex;flex-direction:column;max-width:none;width:100%;margin:0}
- .full>.holes,.full .sign,.full .pmode,.full>.pad>details,.full>.pad>.row{display:none}
+ .full>.holes,.full .sign,.full .pmode,.full>.pad>details,.full>.pad>.row,.full .livebar{display:none}
  .full .duo,.full .cadcol{flex:1;min-height:0;display:flex;flex-direction:column;gap:0}
  .full .frame{flex:1;min-height:180px;border-radius:0;display:flex}.full .holemap{flex:1;height:auto}.full .holemap canvas{position:absolute;inset:0}
  .full #cad{flex:none;padding:10px 14px;max-height:56%;overflow:hidden auto;overscroll-behavior:contain}
@@ -145,6 +145,23 @@ section>.pad>*{min-width:0}
 @media(prefers-reduced-motion:reduce){.bagt li,.bagt li.lift.settle{transition:none!important}}
 .tot18{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.02em}
 .dv{display:grid;gap:10px}.dv>div{display:grid;grid-template-columns:96px minmax(0,1fr) 50px;gap:10px;align-items:center;font-size:15px}.dv i{position:relative;height:22px;background:linear-gradient(var(--dim),var(--dim)) center/2px 100% no-repeat}.dv u{position:absolute;top:2px;bottom:2px;background:var(--teal);border-radius:0 4px 4px 0;min-width:2px}.dv u.neg{background:var(--land);border-radius:4px 0 0 4px}.dv b{text-align:right}
+/* Choices that need a sentence beside them */
+.tick{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;font-size:16px;cursor:pointer}.tick input{width:24px;min-height:24px;height:24px;margin:0;padding:0;accent-color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.dt{grid-template-columns:118px minmax(0,1fr)!important;align-items:center}.dt button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+[data-a=track][aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#pocket{position:fixed;inset:0;z-index:99;background:#000;color:#6f8488;display:grid;place-items:center;text-align:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#pocket div{padding:24px;max-width:320px}#pocket i{display:block;height:4px;margin-top:18px;border-radius:2px;background:linear-gradient(#6f8488,#6f8488) 0/0 100% no-repeat #1c2526}#pocket.hold i{background-size:100% 100%;transition:background-size 1s linear}
+.needle{display:grid;justify-items:center;gap:6px}.needle svg{width:min(240px,60vw)}.needle circle{fill:var(--soft2)}.needle path{fill:var(--teal)}.dead-on .needle path{fill:var(--flag);stroke:var(--on);stroke-width:4}.needle b{font-size:34px;font-weight:800}#nsay{text-align:center;font-weight:600;font-size:18px}
+#spread{width:100%;display:block;touch-action:pan-y}#spread .gd{fill:none;stroke:var(--line);stroke-width:1.5}#spread text{fill:var(--dim);font-size:13px}#spread .on{fill:var(--ink);font-weight:600}#spread .pt{fill:var(--teal);stroke:var(--bg);stroke-width:2}#spread g{outline:0}#spread g:is(:hover,:focus-visible) .pt{stroke:var(--ink)}
+.miles i{display:block;height:6px;margin-top:6px;border-radius:3px;background:linear-gradient(var(--teal),var(--teal)) 0/var(--p) 100% no-repeat var(--soft2)}.yr{font-size:18px;text-wrap:pretty}
+/* friends */
+fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0;margin-bottom:10px;font-weight:600}#f-seat:has([name=seat]:not([value=""]):checked) .two{display:none}
+.code{font-size:34px;font-weight:800;letter-spacing:.08em;line-height:1.1;font-variant-numeric:tabular-nums}
+.livebar{background:var(--sea);color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:10px;align-items:center}.livebar button{background:none;border-color:#ffffff80;color:#fff}.livebar b{letter-spacing:.06em}
+nav a{position:relative}#dot{position:absolute;top:6px;left:calc(50% + 10px);width:10px;height:10px;border-radius:50%;background:var(--flag);box-shadow:0 0 0 2px var(--card)}
+.post{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--line)}.post .hd{display:flex;gap:10px;align-items:baseline}.post .sc{display:flex;gap:18px;align-items:end}.post .sc b{display:block;font-size:30px;line-height:1;font-weight:800}.post q{quotes:none;display:block}
+.says{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px}.says li{display:flex;gap:6px;align-items:start}.says button{min-height:28px;padding:0 6px;border:0;background:none;color:var(--dim)}
+.msgs{display:grid;gap:6px;max-height:46vh;overflow:auto;align-content:start}.msgs p{padding:8px 12px;border-radius:12px;background:var(--soft2);justify-self:start;max-width:85%;overflow-wrap:anywhere}.msgs p.me{justify-self:end;background:var(--teal);color:var(--bg)}
 /* tables */
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th{font-size:13px;font-weight:600;color:var(--dim);text-align:center;padding:6px 3px;border-bottom:2px solid var(--ink)}
@@ -190,7 +207,7 @@ body:has(#v-play:not([hidden]) .tot) #toast{bottom:calc(var(--vb,0px) + var(--sb
   <div class="flt"><select id="f-st" aria-label="State"></select><select id="f-kind" aria-label="Show"></select><button id="near" data-a="near" hidden>Near me</button></div>
   <p class="sm dim" id="count" role="status"></p><ul class="list" id="clist"></ul>
   <div class="row"><button id="more" data-a="more" hidden>Show more</button><button data-a="addcourse">Add a missing course</button></div>
-  <p class="sm dim">Course data © OpenStreetMap contributors (ODbL), with club listings from the Overture Maps Foundation. Aerial photos © State of New South Wales (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>), State of Queensland and Planet Labs (<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC</a>), State of Tasmania (<a href="https://creativecommons.org/licenses/by-nc-nd/3.0/au/" target="_blank" rel="noopener">CC BY-NC-ND</a>).</p></div>
+  <p class="sm dim">Course data © OpenStreetMap contributors (ODbL), with club listings from the Overture Maps Foundation. Aerial photos © State of New South Wales (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>), State of Queensland and Planet Labs (<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC</a>), State of Tasmania (<a href="https://creativecommons.org/licenses/by-nc-nd/3.0/au/" target="_blank" rel="noopener">CC BY-NC-ND</a>). Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Heights from Copernicus DEM.</p></div>
 </section>
 <section id="v-course" hidden></section>
 <section id="v-play" hidden></section>
@@ -198,6 +215,7 @@ body:has(#v-play:not([hidden]) .tot) #toast{bottom:calc(var(--vb,0px) + var(--sb
 <section id="v-round" hidden></section>
 <section id="v-stats" hidden></section>
 <section id="v-bag" hidden></section>
+<section id="v-friends" hidden></section>
 </main>
 <nav aria-label="Main">
 <a href="#courses"><svg viewBox="0 0 24 24"><path class="f" d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/></svg>Courses</a>
@@ -205,11 +223,17 @@ body:has(#v-play:not([hidden]) .tot) #toast{bottom:calc(var(--vb,0px) + var(--sb
 <a href="#rounds"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/></svg>Rounds</a>
 <a href="#stats"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-4M12 16V6M17 16v-7"/></svg>Stats</a>
 <a href="#bag"><svg viewBox="0 0 24 24"><path class="f" d="M8 10h9l-1.2 11H9.2z"/><path d="M10 10V3H7M14 10l2-7h3"/></svg>Bag</a>
+<a href="#friends"><svg viewBox="0 0 24 24"><circle class="f" cx="9" cy="8" r="3.500"/><path class="f" d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6z"/><path d="M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/></svg>Friends<i id="dot" hidden></i></a>
 </nav>
 <dialog id="dlg" aria-label="Details"></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="golf.js"></script>
 <script src="caddie.js"></script>
 <script src="photos.js"></script>
+<script src="formats.js"></script>
+<script src="tools.js"></script>
+<script src="swing.js"></script>
+<script src="live.js"></script>
+<script src="social.js"></script>
 <script src="app.js"></script>
 </body></html>

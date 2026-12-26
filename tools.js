@@ -91,7 +91,7 @@ const Tools = (() => {
     const best = Math.max(0, ...Object.entries(won).map(([id, s]) => { const n = f.find(r => r.course.id === id).card.par.length; return Math.min(1, s.size / n); }));
     const L = (n, have, goals, what) => { const g = goals.find(x => have < x) ?? goals.at(-1); return { n, have, goal: g, done: goals.filter(x => have >= x), what }; };
     return [L('Rounds finished', f.length, [1, 10, 25, 50, 100, 250], 'rounds'), L('Courses played', courses.size, [1, 5, 10, 25, 50, 100], 'courses'), L('States and territories', states.size, [2, 4, 6, 8], 'of 8'), { n: 'Lowest 18 holes', have: isFinite(low) ? low : null, goal: [100, 90, 80, 70].find(x => !(low < x)) ?? 70, done: [100, 90, 80, 70].filter(x => low < x), what: 'to break', low: true },
-      L('Birdies or better', birdies, [1, 10, 25, 50, 100], 'birdies'), L('Eagles', eagles, [1, 5, 10], 'eagles'), L('Holes in one', aces, [1, 2], 'aces'), L('Pars or better in a row', run, [3, 5, 9], 'holes'), L('Rounds with no three-putt', noThree, [1, 5, 10], 'rounds'), { n: 'Birdie every hole at one course', have: Math.round(best * 100), goal: 100, done: best >= 1 ? [100] : [], what: '% of one course' }];
+      L('Birdies or better', birdies, [1, 10, 25, 50, 100], 'birdies'), L('Eagles', eagles, [1, 5, 10], 'eagles'), L('Holes in one', aces, [1, 2], 'holes in one'), L('Pars or better in a row', run, [3, 5, 9], 'holes'), L('Rounds with no three-putt', noThree, [1, 5, 10], 'rounds'), { n: 'Birdie every hole at one course', have: Math.round(best * 100), goal: 100, done: best >= 1 ? [100] : [], what: '% of one course' }];
   }
   // One calendar year in a few numbers
   function year(rounds, y, G) {
