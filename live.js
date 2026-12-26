@@ -137,6 +137,8 @@ const Live = (() => {
       const q = r.players[i]; if (i && q.name !== p.name) { q.name = p.name; ch = true; } if (!wait(spot(r, `players/${p.pid}/dh`)) && p.dh != null && q.dh !== p.dh) { q.dh = p.dh; ch = true; } s.p[p.pid] = { dh: p.dh, uid: p.uid };
       const was = s.s[p.pid] ||= {}, now = v.scores?.[p.pid] || {}; r.idx.forEach((_, k) => { const h = H(k), n = now[h] || null, mine = q.s[k] || null; if (wait(spot(r, `scores/${p.pid}/${h}`))) return; if (n !== (was[h] || null) || n !== mine) { if (n !== mine) { for (let j = q.s.length; j < k; j++) q.s[j] = null; q.s[k] = n; ch = true; } if (n) was[h] = n; else delete was[h]; } });
     }
+    // Putts counted on your own watch. A number you have since changed on the phone is left alone
+    const mine = r.players[0], u = v.putts?.[r.live.pids[0]] || {}, had = s.u ||= {}; r.idx.forEach((_, k) => { const n = u[H(k)]; if (n == null || n === had[H(k)]) return; had[H(k)] = n; mine.p ||= []; if (mine.p[k] === n) return; for (let j = mine.p.length; j < k; j++) mine.p[j] = null; mine.p[k] = n; ch = true; });
     if (v.game && v.game !== s.g && !wait(spot(r, 'game'))) { try { const g = JSON.parse(v.game); Object.assign(r, { games: g.games || [], gross: !!g.gross, wolf: g.wolf || [], dots: g.dots || [] }); if (g.sides) r.sides = g.sides; if (g.team) r.team = g.team; s.g = game(r); ch = true; } catch {} }
     if (v.meta.card && v.meta.card !== s.c && r.live.by !== me?.uid) { try { const c = JSON.parse(v.meta.card); Object.assign(r.card, { par: c.par, si: c.si, m: c.m, sr: c.sr, slope: c.sl }); if (c.g?.length) r.card.g = c.g; if (c.t?.length) r.card.t = c.t; s.c = v.meta.card; ch = true; } catch {} }
     return ch;

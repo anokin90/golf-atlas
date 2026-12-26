@@ -1,18 +1,25 @@
 name: Watch apps
 on:
   push:
-    branches: ['claude/watch-apps']
+    branches: [main, 'claude/watch-apps']
+    paths: ['watch/**', 'cloud/**', 'live.js', '.github/workflows/watch.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  versions:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  apple:
+    name: Apple Watch
+    runs-on: macos-latest
+    timeout-minutes: 25
     steps:
-      - run: |
-          for a in com/android/tools/build/gradle androidx/wear/compose/compose-material3 androidx/wear/compose/compose-foundation androidx/activity/activity-compose androidx/core/core-ktx androidx/wear/wear-input androidx/compose/ui/ui; do
-            echo "::notice title=$a::$(curl -sL https://dl.google.com/dl/android/maven2/$a/maven-metadata.xml | grep -o '<version>[^<]*' | sed 's/<version>//' | grep -v 'alpha\|beta\|rc' | tail -3 | tr '\n' ' ')"
-          done
-          echo "::notice title=java::$(ls /usr/lib/jvm | tr '\n' ' ') $JAVA_HOME gradle $(gradle --version | grep ^Gradle)"
-          echo "::notice title=images::$($ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list 2>/dev/null | grep -o 'system-images;[^ ]*wear[^ ]*x86[^ ]*' | sort -u | tr '\n' ' ')"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Test the logic, with a real phone copy to talk to
+        run: |
+          set -o pipefail
+          ./watch/ci.sh swift test --package-path watch/apple 2>&1 | tee test.log | tail -60
+      - if: failure()
+        run: grep -E "error:|FAIL|failed|timed out" test.log | sort -u | head -25 | while read -r l; do echo "::error::${l:0:400}"; done

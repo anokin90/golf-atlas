@@ -25,7 +25,7 @@ const Social = X => {
     if (!r?.live || r.live.off || watching === r.live.id) return; stopRound?.(); watching = r.live.id; const id = r.id;
     stopRound = Live.follow('rounds/' + r.live.id, (v, why) => {
       const q = S.docs['r_' + id]; if (!q?.live) return unfollow(); if (why) { if (why === 'no') { q.live.off = 1; X.take(q); unfollow(); toast('This round is no longer shared. Your scores are still here'); redraw(); } return; }
-      const me = v?.swings?.[q.live.pids[0]]; if (me) X.Track.sw = Object.values(me); if (v && Live.merge(q, v)) { X.take(q); board(q); redraw(); } else if (me && X.Track.on) redraw();
+      const me = v?.swings?.[q.live.pids[0]]; const felt = X.Track.sw.length; if (me) X.Track.sw = Object.values(me); if (v && Live.merge(q, v)) { X.take(q); board(q); redraw(); } else if (X.Track.sw.length !== felt) redraw();
     });
   }
   const unfollow = () => { stopRound?.(); stopRound = null; watching = null; };

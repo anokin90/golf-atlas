@@ -181,6 +181,14 @@
             }
           }
         },
+        "putts": {
+          "$pid": {
+            "$hole": {
+              ".write": "auth != null && root.child('rounds/' + $rid + '/members/' + auth.uid).exists()",
+              ".validate": "$hole.matches(/^h[0-9]{1,2}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 20"
+            }
+          }
+        },
         "swings": {
           "$pid": {
             "$id": {

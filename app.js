@@ -402,7 +402,7 @@ function play() {
   ${social?.playBar(r) || ''}
   <div class="row"><button data-a="finish">Finish and save round</button><button class="bad" data-a="del" data-id="${esc(r.id)}">Discard round</button></div></div>
   <div class="tot num"><div><b>${t.gross || 0}</b>gross</div><div><b>${sg(t.to)}</b>to par</div>${p.dh != null ? `<div><b>${t.pts}</b>points</div>` : ''}<span class="grow"></span><button data-a="hole" data-v="${H - 1}" aria-label="Previous hole" ${H ? '' : 'disabled'}>‹</button>${H < n - 1 ? `<button class="go" data-a="hole" data-v="${H + 1}">Next hole</button>` : '<button class="go" data-a="finish">Finish</button>'}</div>`;
-  if (Track.on) Track.look(r);
+  if (Track.on || Track.sw.length) Track.look(r);
   if (oldMap && oldMap.dataset.k === r.id + ':' + H) { $('#hmapslot').replaceWith(oldMap); hView?.draw(); cad(); } else holeMap(r);
 }
 const tline = (r, q) => { const t = Golf.tally(r, q); return t.thru ? `${t.gross} (${sg(t.to)})${q.dh != null ? `, ${t.pts} points` : ''}` : q.dh != null ? 'Daily Handicap ' + q.dh : 'Not started'; };
@@ -615,7 +615,7 @@ const Track = {
   },
   look(r) { // called after every change on the hole
     const p = r.players[0], g = K.g, s = p.s[H], u = p.p?.[H]; if (!(s > 0) || u == null || !K.green || !g || K.key !== r.id + ':' + H || r.team) return; const old = p.sh?.[H] || []; if (old.length && !old.every(q => q.auto)) return;
-    const pn = p.x?.[H] || 0, n = s - u - pn, sig = [s, u, pn, p.fp?.[H] || 0].join(); if (n < 1 || this.sig === this.key() + sig) return; this.sig = this.key() + sig; const m = this.marks(g, r.idx[H]); if (!m.length) return;
+    const pn = p.x?.[H] || 0, n = s - u - pn, sig = [s, u, pn, p.fp?.[H] || 0].join(); if (n < 1) return; const m = this.marks(g, r.idx[H]), k0 = this.key() + sig + ',' + m.length; if (!m.length || this.sig === k0) return; this.sig = k0;
     const at = Swing.place({ n, marks: m, tee: K.tee, green: K.green.c, onGreen: q => K.green.p.length > 2 && inside(q, K.green.p) }); if (!at.length) return;
     const clubs = bag().filter(c => c.d > 0 && !/putter/i.test(c.n)), sh = at.map((q, i) => { const w = [q.x, q.y], e = at[i + 1] ? [at[i + 1].x, at[i + 1].y] : K.green.c, gone = D(w, e), l = lieAt(g, w), c = clubs.filter(c => i ? !/driver/i.test(c.n) : true).sort((a, b) => Math.abs(a.d - gone) - Math.abs(b.d - gone))[0]; return { l: i ? ['tee', 'green', null].includes(l) ? 'fairway' : l : 'tee', d: Math.max(1, Math.round(D(w, K.green.c))), c: '', x: q.x, y: q.y, auto: 1, ...(q.sure ? { sure: 1 } : {}), ...(c && gone > 40 && Math.abs(c.d - gone) < 25 ? { gc: c.id } : {}), ...(!i && pn ? { pn } : {}) }; });
     for (let i = 0; i < u; i++) sh.push({ l: 'green', d: i ? Math.max(.5, 1.5 - i * .5) : p.fp?.[H] || Math.max(1, Math.min(9, Math.round(D([at.at(-1).x, at.at(-1).y], K.green.c) * .1) || 5)), auto: 1 });
@@ -625,7 +625,7 @@ const Track = {
 }; Track.load();
 function trackBar(r) {
   if (!GPS || !mapped(r.course.id) || r.team) return ''; const n = K.g && K.key === r.id + ':' + H && K.green ? Track.marks(K.g, r.idx[H]).length : 0;
-  return `<div class="f"><div class="row nw"><span class="grow"><b>Find my shots for me</b><br><span class="sm dim">${Track.on ? `On. ${n ? `${n} ${n === 1 ? 'stop' : 'stops'} noted on this hole. ` : ''}Enter your score and putts and the shots go on the map.` : 'Notes where you stop to hit, then places your shots once the score is in. The app has to stay open.'}</span></span><button data-a="track" aria-pressed="${Track.on}">${Track.on ? 'On' : 'Turn on'}</button></div>${Track.on ? '<div><button data-a="pocket">Put it in my pocket</button></div>' : ''}</div>`;
+  return `<div class="f"><div class="row nw"><span class="grow"><b>Find my shots for me</b><br><span class="sm dim">${Track.sw.length ? `Using the swings your watch feels. ${n ? `${n} noted on this hole. ` : ''}` : Track.on ? `On. ${n ? `${n} ${n === 1 ? 'stop' : 'stops'} noted on this hole. ` : ''}Enter your score and putts and the shots go on the map.` : 'Notes where you stop to hit, then places your shots once the score is in. The app has to stay open. A watch that joins your live round does this better.'}</span></span><button data-a="track" aria-pressed="${Track.on}">${Track.on ? 'On' : 'Turn on'}</button></div>${Track.on ? '<div><button data-a="pocket">Put it in my pocket</button></div>' : ''}</div>`;
 }
 // A dark screen that ignores bumps, and keeps the phone awake so it can still follow you
 let lock = null; const awake = async () => { try { lock = await navigator.wakeLock?.request('screen'); } catch {} };
