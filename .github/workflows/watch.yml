@@ -5,7 +5,7 @@ on:
     paths: ['watch/**', 'cloud/**', 'live.js', '.github/workflows/watch.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: watch-${{ github.ref }}
   cancel-in-progress: true
@@ -33,6 +33,12 @@ jobs:
         run: ./watch/apple/shots.sh dd/Build/Products/Debug-watchsimulator/GolfAtlas.app shots
       - uses: actions/upload-artifact@v4
         with: { name: apple-screens, path: shots, retention-days: 7 }
+      - name: Leave the results where they can be looked at
+        if: github.ref == 'refs/heads/claude/watch-apps'
+        run: |
+          rm -rf /tmp/o; mkdir /tmp/o; cp shots/*.png /tmp/o/; cd /tmp/o; git init -q -b out; git add -A
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Build of ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:refs/heads/claude/watch-out-apple
       - if: failure()
         run: |
           cat test.log build.log 2>/dev/null | grep -E "error:|failed|timed out" | sort -u | head -25 | while read -r l; do echo "::error::${l:0:400}"; done
@@ -67,6 +73,12 @@ jobs:
         run: ./watch/wear/shots.sh golf-atlas-wear.apk shots
       - uses: actions/upload-artifact@v4
         with: { name: wear-screens, path: shots, retention-days: 7 }
+      - name: Leave the results where they can be looked at
+        if: github.ref == 'refs/heads/claude/watch-apps'
+        run: |
+          rm -rf /tmp/o; mkdir /tmp/o; cp shots/*.png golf-atlas-wear.apk /tmp/o/; cd /tmp/o; git init -q -b out; git add -A
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Build of ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:refs/heads/claude/watch-out-wear
       - if: failure()
         run: |
           cat test.log build.log 2>/dev/null | grep -E "^e: |rror:|FAILED|went wrong|timed out|Could not" | sort -u | head -25 | while read -r l; do echo "::error::${l:0:400}"; done
