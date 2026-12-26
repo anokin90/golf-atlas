@@ -91,7 +91,7 @@ struct PlayView: View {
     var body: some View {
         TabView(selection: $page) { Distances(page: $page).tag(0); ScoreView(page: $page).tag(1); MoreView(page: $page).tag(2) }.tabViewStyle(.page)
         #if DEBUG
-            .onReceive(m.objectWillChange) { DispatchQueue.main.async { if m.page > 0 { page = m.page } } }
+            .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { page = m.page } }
         #endif
     }
 }
@@ -104,16 +104,16 @@ struct Distances: View {
     var body: some View {
         if let r = m.round {
             VStack(spacing: 0) {
-                HStack { Text("Hole \(r.label(r.hole))").font(.headline); Spacer(); Text("Par \(r.par[r.hole])").foregroundStyle(Color.quiet) }.padding(.trailing, 44).padding(.top, 2)
+                Text("Hole \(r.label(r.hole)), par \(r.par[r.hole])").font(.headline).padding(.top, 2)
                 Spacer(minLength: 0)
                 if let y = m.yards {
-                    if let b = y.back { side("Back", b) }
+                    if m.onGreen { Text("On the green").foregroundStyle(Color.quiet) } else if let b = y.back { side("Back", b) }
                     Text("\(y.middle)").font(.system(size: 66, weight: .heavy, design: .rounded)).monospacedDigit().foregroundStyle(dim ? .white : Color.flag).minimumScaleFactor(0.6).accessibilityLabel("\(y.middle) metres to the middle")
-                    if let f = y.front { side("Front", f) }
+                    if m.onGreen { Text("to the middle").foregroundStyle(Color.quiet) } else if let f = y.front { side("Front", f) }
                     if let c = r.club(y.middle) { Text(c).font(.footnote).lineLimit(1) }
                 } else { Text(r.green() == nil || m.course == nil ? "No map for this hole" : m.here == nil ? "Finding you…" : "You’re not near this hole").multilineTextAlignment(.center).foregroundStyle(Color.quiet) }
                 Spacer(minLength: 0)
-                Button { withAnimation { page = 1 } } label: { HStack { Text(foot(r)).lineLimit(1).minimumScaleFactor(0.8); Spacer(); Text(r.scores[r.hole].map { "\($0)" } ?? "Score").bold() }.font(.footnote) }.buttonStyle(.bordered).controlSize(.small)
+                Button { withAnimation { page = 1 } } label: { HStack { Text(foot(r)).lineLimit(1).minimumScaleFactor(0.8); Spacer(); Text(r.scores[r.hole].map { $0 < 0 ? "P" : "\($0)" } ?? r.fill(m.course).map { "Score \($0.s)?" } ?? "Score").bold() }.font(.footnote) }.buttonStyle(.bordered).controlSize(.small)
             }.padding(.horizontal, 4)
         }
     }

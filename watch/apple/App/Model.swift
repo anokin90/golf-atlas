@@ -65,7 +65,7 @@ final class Prefs: Store {
         guard let h = here?.coordinate, !all.isEmpty else { return }
         rows = Array(all.map { ($0, Course.away(h.latitude, h.longitude, $0)) }.filter { $0.1 < 80 }.sorted { $0.1 < $1.1 }.prefix(6).map(\.0)); note = rows.isEmpty ? "No course within 80 km" : ""
     }
-    func away(_ r: Row) -> String { guard let h = here?.coordinate else { return "" }; let d = Course.away(h.latitude, h.longitude, r); return d < 1.5 ? "You’re here" : "\(Int(d.rounded())) km" }
+    func away(_ r: Row) -> String { guard let h = here?.coordinate else { return "" }; let d = Course.away(h.latitude, h.longitude, r); return d < 1.5 && r.id == rows.first?.id ? "You’re here" : d < 10 ? String(format: "%.1f km", d) : "\(Int(d.rounded())) km" }
 
     /* ---------- a round ---------- */
     func cards(_ r: Row) async -> [Card] { await load(r.id); let k = course?.cards ?? []; if !k.isEmpty { return k }; let g = Course.guess(r.holes, r.par); return [Card(name: "\(g.par.count) holes, pars are a guess", par: g.par, si: g.si)] }
@@ -111,6 +111,7 @@ final class Prefs: Store {
 
     /* ---------- distances ---------- */
     var spot: Pt? { guard let c = course, let h = here, h.horizontalAccuracy >= 0, h.horizontalAccuracy < 60 else { return nil }; return c.at(h.coordinate.latitude, h.coordinate.longitude) }
+    var onGreen: Bool { guard let c = course, let g = round?.green(), let me = spot else { return false }; return c.on(g, me) }
     var yards: Yards? { guard let c = course, let r = round, let g = r.green(), let me = spot, me.to(g) < 900 else { return nil }; return c.yards(g, from: me) }
     var lastShot: Int? { guard let c = course, let s = round?.shots(c).last, let me = spot else { return nil }; let d = Int(c.at(s.lat, s.lon).to(me).rounded()); return d > 5 ? d : nil }
 
@@ -159,7 +160,7 @@ final class Prefs: Store {
         begin(row, c); workout = nil; guard var r = round, let k = course, let g = r.green(4), let t = r.tee(4) else { return }
         func place(_ p: Pt) -> CLLocation { CLLocation(coordinate: .init(latitude: k.lat + p.y / 110600, longitude: k.lon + p.x / (111320 * cos(k.lat * .pi / 180))), altitude: 0, horizontalAccuracy: 4, verticalAccuracy: 4, timestamp: Date()) }
         r.hole = 4; for i in 0..<4 { r.scores[i] = r.par[i] + (i % 2) }; let a = place(t); r.swings = [Swing(t: 1, lat: a.coordinate.latitude, lon: a.coordinate.longitude, peak: 17, hole: 4, tempo: 3.1, bt: 0.86, dt: 0.28)]; r.bag = Round.clubs("Driver|205;7 iron|140;5 iron|160;3 wood|185;Pitching wedge|105"); r.others = [Other(name: "Bob", gross: 19, toPar: 3, thru: 4)]; r.link = Link(rid: "x", code: "BN3FUD", pid: "p0"); var f = 0.25
-        if what == "score" { let b = place(Pt(g.x, g.y - 25)); r.scores[2] = nil; r.swings += [Swing(t: 2, lat: b.coordinate.latitude, lon: b.coordinate.longitude, peak: 13, hole: 4), Swing(t: 3, lat: a.coordinate.latitude, lon: a.coordinate.longitude, peak: 13, hole: 2)]; r.reached = 4; f = 1 }
+        if what == "score" || what == "green" { let b = place(Pt(g.x, g.y - 25)); r.scores[2] = nil; r.swings += [Swing(t: 2, lat: b.coordinate.latitude, lon: b.coordinate.longitude, peak: 13, hole: 4), Swing(t: 3, lat: a.coordinate.latitude, lon: a.coordinate.longitude, peak: 13, hole: 2)]; r.reached = 4; f = 1 }
         round = r; here = place(Pt(t.x + (g.x - t.x) * f, t.y + (g.y - t.y) * f)); page = ["map": 0, "score": 1, "more": 2][what] ?? 0; objectWillChange.send()
     }
     #endif
