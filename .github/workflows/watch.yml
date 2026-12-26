@@ -30,6 +30,7 @@ jobs:
           set -o pipefail
           xcodebuild -project watch/apple/GolfAtlas.xcodeproj -scheme GolfAtlas -configuration Debug -destination 'generic/platform=watchOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | tail -30
       - name: Take pictures of it on a watch
+        if: ${{ !cancelled() }}
         run: ./watch/apple/shots.sh dd/Build/Products/Debug-watchsimulator/GolfAtlas.app shots
       - uses: actions/upload-artifact@v4
         with: { name: apple-screens, path: shots, retention-days: 7 }
