@@ -25,7 +25,7 @@ jobs:
           set -o pipefail
           ./watch/ci.sh swift test --package-path watch/apple 2>&1 | tee test.log | tail -60
       - name: Build the app
-        if: always()
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           xcodebuild -project watch/apple/GolfAtlas.xcodeproj -scheme GolfAtlas -configuration Debug -destination 'generic/platform=watchOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | tail -30
@@ -62,7 +62,7 @@ jobs:
           set -o pipefail
           ./watch/ci.sh gradle --no-daemon -q -p watch/wear testDebugUnitTest 2>&1 | tee test.log | tail -60
       - name: Build the app
-        if: always()
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           gradle --no-daemon -q -p watch/wear assembleRelease 2>&1 | tee build.log | tail -40
