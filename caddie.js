@@ -57,13 +57,22 @@ const SG = (() => {
 
 const Caddie = (() => {
   const LIES = { tee: 1, fairway: 1, rough: .92, sand: .9, recovery: .85 };
-  const kind = n => /putter/i.test(n) ? 'p' : /driver/i.test(n) ? 'd' : /wood|hybrid|rescue|\b\d+[wh]\b/i.test(n) ? 'w' : 'i';
+  const kind = n => /putter/i.test(n) ? 'p' : /driver/i.test(n) ? 'd' : /wood|hybrid|\bhyb\b|rescue|\b\d ?[wh]\b/i.test(n) ? 'w' : 'i';
   // Typical spacing between clubs in metres. Only the ratios matter: they fill gaps between distances the player has entered
   const SET = [['Driver', 210], ['3 wood', 195], ['5 wood', 183], ['4 hybrid', 172], ['5 iron', 160], ['6 iron', 150], ['7 iron', 140], ['8 iron', 129], ['9 iron', 118], ['Pitching wedge', 106], ['Gap wedge', 94], ['Sand wedge', 80], ['Lob wedge', 66]];
-  const TYP = Object.fromEntries(SET);
+  // The same for clubs people name themselves: 3 Hybrid, 4h, 7W, PW, 56 degree
+  const TYP = Object.fromEntries(SET.map(([n, d]) => [n.toLowerCase(), d])), MORE = { w: { 2: 202, 3: 195, 4: 189, 5: 183, 7: 172, 9: 161 }, h: { 2: 192, 3: 182, 4: 172, 5: 162, 6: 152, 7: 142 }, i: { 1: 197, 2: 188, 3: 179, 4: 170, 5: 160, 6: 150, 7: 140, 8: 129, 9: 118 } };
+  const typ = name => {
+    const n = String(name).toLowerCase().replace(/[-_.]/g, ' ').replace(/\s+/g, ' ').trim(); if (TYP[n]) return TYP[n];
+    if (/putter|chipper/.test(n)) return 0; if (/\bdriver\b|^1 ?w(ood)?$/.test(n) && !/iron/.test(n)) return 210;
+    const l = n.match(/\b(4[4-9]|5\d|6[0-4])\b/); if (l) return Math.round(108 - (l[1] - 46) * 3); // wedge named by its loft
+    if (/^p ?w$|pitch/.test(n)) return 106; if (/^[ga] ?w$|gap|approach/.test(n)) return 94; if (/^s ?w$|sand/.test(n)) return 80; if (/^l ?w$|lob/.test(n)) return 66;
+    const m = n.match(/\b(\d) ?(wood|w|hybrid|hyb|rescue|h|iron|i)\b/) || n.match(/\b(wood|hybrid|rescue|iron) ?(\d)\b/); if (!m) return 0;
+    const [k, t] = /\d/.test(m[1]) ? [m[1], m[2]] : [m[2], m[1]]; return MORE[t[0] === 'r' ? 'h' : t[0]][k] || 0;
+  };
   function fill(clubs) {
-    const k = clubs.filter(c => c.d > 0 && !c.est && TYP[c.n]).map(c => [TYP[c.n], c.d / TYP[c.n]]).sort((a, b) => a[0] - b[0]); if (!k.length) return clubs;
-    return clubs.map(c => { if ((c.d > 0 && !c.est) || !TYP[c.n]) return c; const x = TYP[c.n]; let r = x <= k[0][0] ? k[0][1] : k.at(-1)[1]; for (let i = 1; i < k.length; i++) if (x > k[i - 1][0] && x <= k[i][0]) r = k[i - 1][1] + (k[i][1] - k[i - 1][1]) * (x - k[i - 1][0]) / (k[i][0] - k[i - 1][0]); return { ...c, d: Math.round(x * r), est: true }; });
+    const k = clubs.filter(c => c.d > 0 && !c.est && typ(c.n)).map(c => [typ(c.n), c.d / typ(c.n)]).sort((a, b) => a[0] - b[0]); if (!k.length) return clubs;
+    return clubs.map(c => { if ((c.d > 0 && !c.est) || !typ(c.n)) return c; const x = typ(c.n); let r = x <= k[0][0] ? k[0][1] : k.at(-1)[1]; for (let i = 1; i < k.length; i++) if (x > k[i - 1][0] && x <= k[i][0]) r = k[i - 1][1] + (k[i][1] - k[i - 1][1]) * (x - k[i - 1][0]) / (k[i][0] - k[i - 1][0]); return { ...c, d: Math.round(x * r), est: true }; });
   }
   const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const inside = ([x, y], p) => { let r = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) r = !r; return r; };
@@ -115,6 +124,6 @@ const Caddie = (() => {
     const m = {}; for (const [c, d] of shots) if (c && d > 5) (m[c] ||= []).push(d);
     return Object.fromEntries(Object.entries(m).map(([k, v]) => { v.sort((a, b) => a - b); const h = v.length >> 1; return [k, { n: v.length, d: Math.round(v.length % 2 ? v[h] : (v[h - 1] + v[h]) / 2) }]; }));
   }
-  return { SET, kind, fill, inside, toPoly, fairways, landing, span, suggest, averages, D };
+  return { SET, kind, typ, fill, inside, toPoly, fairways, landing, span, suggest, averages, D };
 })();
 if (typeof module !== 'undefined') module.exports = { SG, Caddie };

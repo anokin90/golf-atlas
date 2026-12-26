@@ -567,9 +567,53 @@ const saveBag = c => put('bag', { clubs: c });
 function bagView() {
   const c = bag(), av = Caddie.averages(clubShots()), any = c.some(k => k.d > 0);
   $('#v-bag').innerHTML = `<div class="pad" style="max-width:640px"><div class="f"><h1>My bag</h1><p>How far does each club go when you hit it well? Use the full distance in metres, from the fairway. ${any ? 'The app picks from these for every shot, and allows a little less from the rough, bunkers and trees.' : 'Start with two or three you know, then fill the gaps.'}</p></div>
-  <table class="ct bagt"><thead><tr><th>Club</th><th>Metres</th><th>Your shots</th><th></th></tr></thead><tbody>${c.map((k, i) => { const a = av[k.id]; return `<tr><td><input id="b-n${i}" value="${esc(k.n)}" aria-label="Club name"></td><td><input id="b-d${i}" inputmode="numeric" value="${k.d || ''}" placeholder="–" aria-label="${esc(k.n)} distance in metres"></td><td>${a && a.n >= 3 ? a.d === k.d ? `${a.d} m` : `<button data-a="useavg" data-v="${i}" data-d="${a.d}">Use ${a.d}</button>` : a ? `<span class="sm dim">${a.n} of 3</span>` : k.est ? '<span class="sm dim">Estimate</span>' : ''}</td><td><button data-a="rmclub" data-v="${i}" aria-label="Remove ${esc(k.n)}">×</button></td></tr>`; }).join('')}</tbody></table>
+  <div><div class="bagh" aria-hidden="true"><span></span><span>Club</span><span>Metres</span><span>Your shots</span><span></span></div>
+  <ul class="bagt">${c.map((k, i) => { const a = av[k.id]; return `<li data-id="${esc(k.id)}"><button class="grip" aria-label="Move ${esc(k.n)}, ${i + 1} of ${c.length}. Drag, or press the up and down arrow keys"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14"/></svg></button><label><input id="b-n${i}" value="${esc(k.n)}" aria-label="Club name"></label><label><input id="b-d${i}" inputmode="numeric" value="${k.d || ''}" placeholder="–" aria-label="${esc(k.n)} distance in metres"></label><div>${a && a.n >= 3 ? a.d === k.d ? `${a.d} m` : `<button data-a="useavg" data-v="${i}" data-d="${a.d}">Use ${a.d}</button>` : a ? `<span class="sm dim">${a.n} of 3</span>` : k.est ? '<span class="sm dim">Estimate</span>' : ''}</div><button data-a="rmclub" data-v="${i}" aria-label="Remove ${esc(k.n)}">×</button></li>`; }).join('')}</ul></div>
   <div class="row"><button class="go" data-a="fillbag">Fill the gaps</button><button data-a="addclub">Add a club</button></div>
+  <p class="sm dim">Hold a club and drag it to change the order.</p>
   <p class="sm dim">“Your shots” is the middle distance of the shots you have logged with that club, once there are three.</p></div>`;
+}
+// Hold a club, or grab its handle, and drag. The others slide aside, and the new order is saved on letting go
+let lift = null, hold = null, letGo = 0;
+function pickUp(row, y) {
+  hold = null; const list = row.parentNode, rows = [...list.children], at = rows.indexOf(row), main = $('#main'); if (lift || rows.length < 2) return;
+  document.activeElement?.blur(); // saves a name or distance that was still being typed
+  lift = { row, rows, at, to: at, list, main, y0: y, y, s0: main.scrollTop, top: rows.map(r => r.offsetTop), h: rows.map(r => r.offsetHeight), t: 0 };
+  list.classList.add('moving'); row.classList.add('lift'); navigator.vibrate?.(12); requestAnimationFrame(carry);
+}
+function carry(t) {
+  const l = lift; if (!l || l.done) return; if (!l.row.isConnected) return void (lift = null);
+  // Near the top or bottom of the screen, scroll to reach the rest of the bag
+  const b = l.main.getBoundingClientRect(), dt = Math.min(40, t - (l.t || t)), up = b.top + 60 - l.y, dn = l.y - b.bottom + 60; l.t = t;
+  if (up > 0 && l.y < l.y0 - 8) l.main.scrollTop -= Math.ceil(Math.min(1, up / 60) * dt * .6); if (dn > 0 && l.y > l.y0 + 8) l.main.scrollTop += Math.ceil(Math.min(1, dn / 60) * dt * .6);
+  const { top, h, at } = l, n = top.length - 1, dy = Math.max(top[0] - top[at] - 10, Math.min(top[n] + h[n] - top[at] - h[at] + 10, l.y - l.y0 + l.main.scrollTop - l.s0)), a = top[at] + dy, z = a + h[at];
+  l.to = at; l.rows.forEach((r, i) => { if (i === at) return; const m = top[i] + h[i] / 2, s = i < at && a < m ? 1 : i > at && z > m ? -1 : 0; l.to -= s; r.style.transform = s ? `translateY(${s * h[at]}px)` : ''; });
+  l.row.style.transform = `translateY(${dy}px) scale(1.02)`; requestAnimationFrame(carry);
+}
+function putDown() {
+  clearTimeout(hold?.timer); hold = null; const l = lift; if (!l || l.done) return; l.done = true; letGo = Date.now();
+  const sum = (a, b) => l.h.slice(a, b).reduce((p, v) => p + v, 0); l.row.classList.add('settle'); l.row.style.transform = `translateY(${l.to > l.at ? sum(l.at + 1, l.to + 1) : -sum(l.to, l.at)}px)`;
+  setTimeout(() => { lift = null; if (l.to !== l.at) { const ids = l.rows.map(r => r.dataset.id); ids.splice(l.to, 0, ids.splice(l.at, 1)[0]); reorder(ids); } if (l.row.isConnected) bagView(); }, 190);
+}
+const reorder = ids => { const at = k => { const i = ids.indexOf(k.id); return i < 0 ? 999 : i; }; saveBag(clone(bag()).sort((a, b) => at(a) - at(b))); };
+{
+  const el = $('#v-bag'), start = (e, x, y, wait) => {
+    const row = e.target.closest('.bagt li'), grip = e.target.closest('.grip'); if (!row || lift || (!grip && (e.target.closest('button') || e.target === document.activeElement))) return;
+    if (grip) return pickUp(row, y); hold = { x, y, timer: setTimeout(() => pickUp(row, hold?.y ?? y), wait) };
+  }, move = (x, y) => { if (lift) lift.y = y; else if (hold && Math.hypot(x - hold.x, y - hold.y) > 9) { clearTimeout(hold.timer); hold = null; } };
+  // Fingers: touch events, because stopping a touchmove is what keeps the page from scrolling under a held club
+  el.addEventListener('touchstart', e => { if (e.touches.length > 1) return putDown(); const t = e.touches[0]; start(e, t.clientX, t.clientY, 280); }, { passive: true });
+  el.addEventListener('touchmove', e => { const t = e.touches[0]; move(t.clientX, t.clientY); if (lift && e.cancelable) e.preventDefault(); }, { passive: false });
+  el.addEventListener('touchend', e => { if (lift && e.cancelable) e.preventDefault(); putDown(); }, { passive: false }); el.addEventListener('touchcancel', putDown);
+  el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' && e.button === 0) start(e, e.clientX, e.clientY, 280); });
+  addEventListener('pointermove', e => { if (e.pointerType !== 'touch') move(e.clientX, e.clientY); }); addEventListener('pointerup', e => { if (e.pointerType !== 'touch') putDown(); }); addEventListener('blur', putDown);
+  el.addEventListener('contextmenu', e => { if (lift || hold) e.preventDefault(); });
+  el.addEventListener('click', e => { if (lift || Date.now() - letGo < 350) { e.preventDefault(); e.stopPropagation(); } }, true);
+  el.addEventListener('keydown', e => {
+    const row = e.target.closest?.('.grip')?.closest('li'), by = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!row || !by || lift) return; e.preventDefault();
+    const ids = [...row.parentNode.children].map(r => r.dataset.id), i = ids.indexOf(row.dataset.id), j = i + by; if (j < 0 || j >= ids.length) return;
+    ids.splice(j, 0, ids.splice(i, 1)[0]); reorder(ids); bagView(); $$('.bagt .grip')[j].focus(); toast(`${bag()[j].n}: ${j + 1} of ${ids.length}`);
+  });
 }
 /* ---------- strokes gained ---------- */
 const LEVELS = [['-3', '3 better than you'], ['-5', '5 better than you'], ['me', 'Your own level'], ['tour', 'Tour professional'], ['0', 'Scratch golfer'], ['5', '5 handicap'], ['10', '10 handicap'], ['15', '15 handicap'], ['20', '20 handicap']];
@@ -787,7 +831,7 @@ function show() {
 }
 function changed() {
   const n = new Set(done().map(r => r.course.id)); playedSet = n; wish = new Set(Object.entries(S.docs).filter(([k, d]) => k.startsWith('c_') && d.fav).map(([k]) => k.slice(2)));
-  if (BASE.length) custom(); const f = document.activeElement; if (f && f.id === 'notes') return; show();
+  if (BASE.length) custom(); const f = document.activeElement; if ((f && f.id === 'notes') || lift) return; show();
 }
 addEventListener('hashchange', () => { shut(); show(); });
 const themed = new MutationObserver(() => { paints(); atlas.draw(); }); themed.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
