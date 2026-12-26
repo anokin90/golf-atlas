@@ -21,7 +21,7 @@ There is no build step. Serve the folder over HTTPS (GitHub Pages works), becaus
 
 ## Before you rely on it
 
-Pars and stroke indexes start as a guess for most courses. Check them against the club's card; the app remembers corrections. 770 courses have detailed hole maps. About 80 come only from business listings and may have closed.
+579 courses open with every hole's real order, line and length, and 36 more with most of them. On 383 of those every par comes from the map; the rest are partly estimated from hole length. Stroke indexes are a guess on nearly all courses. Check them against the club's card; the app remembers corrections. About 80 clubs come only from business listings and may have closed.
 
 ## Credits
 

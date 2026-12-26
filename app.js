@@ -93,7 +93,7 @@ async function geo(id) {
   if (!g.ready) {
     for (const l of 'ofgbtwrd') g[l] = (g[l] || []).map(a => { const o = []; let x = 0, y = 0; for (let i = 0; i < a.length; i += 2) o.push([x += a[i], y += a[i + 1]]); return o; });
     g.mid = g.g.map(centre); g.k ||= [];
-    const pts = [...g.f, ...g.g, ...g.t, ...g.b].flat(), all = pts.length ? pts : g.o.flat();
+    const pts = [...g.f, ...g.g, ...g.t, ...g.b, ...g.k.flatMap(k => k.l || []).filter(Boolean)].flat(), all = pts.length ? pts : g.o.flat();
     g.box = box(all); g.ready = 1;
   }
   return g;
@@ -111,7 +111,9 @@ const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 // Cards for a course: the player's own first, then any mapped card, then a default to correct
 async function cardsFor(id) {
   const own = saved(id).cards || [], used = own.map(k => k.src), g = await geo(id), c = byId[id] || {};
-  if (g?.k.length) return own.concat(g.k.map((k, i) => ({ id: 'map' + i, name: k.n || 'From the map', par: k.p, si: k.s.some(Boolean) ? k.s : Golf.defaultCard(k.p.length).si, m: k.m, g: k.g || [], sr: 0, slope: 0, map: true })).filter(k => !used.includes(k.id)));
+  // A card nobody has corrected yet is only a guess, so mapped pars go ahead of it
+  const plain = k => !k.sr && String(k.par) === String(Golf.defaultCard(k.par.length, Golf.sum(k.par)).par);
+  if (g?.k.length) return own.filter(k => !plain(k)).concat(g.k.map((k, i) => ({ id: 'map' + i, name: k.n || 'From the map', par: k.p, si: k.s.some(Boolean) ? k.s : Golf.defaultCard(k.p.length).si, m: k.m, g: k.g || [], sr: 0, slope: 0, map: true, est: k.e, noi: !k.s.some(Boolean) })).filter(k => !used.includes(k.id)), own.filter(plain));
   if (own.length) return own;
   return [{ id: 'def', g: [], ...Golf.defaultCard(c.h, c.par) }];
 }
@@ -308,11 +310,11 @@ async function course(id) {
   <div class="f"><h2>Your rounds here</h2>${mine.length ? `<ul class="list">${mine.map(rrow).join('')}</ul>` : '<p class="dim">None yet.</p>'}</div></div>
   <div class="row sm">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Club website</a>` : ''}${c.ph ? `<a href="tel:${esc(c.ph.split(/[;,/]/)[0].replace(/[^+\d]/g, ''))}">${esc(c.ph.split(/[;]/)[0])}</a>` : ''}${c.lat != null ? `<a href="https://www.google.com/maps/search/?api=1&query=${+c.lat},${+c.lon}" target="_blank" rel="noopener">Directions</a>` : ''}${c.lat != null && !Photos.source(c.st) ? `<a href="https://www.google.com/maps/@?api=1&map_action=map&center=${+c.lat},${+c.lon}&zoom=17&basemap=satellite" target="_blank" rel="noopener">Satellite view in Google Maps</a>` : ''}${c.fl & 32 ? `<button class="bad" data-a="delcourse" data-id="${esc(id)}">Remove this course</button>` : ''}</div></div>`;
   const cards = await cardsFor(id), box_ = $('#cards'); if (route()[1] !== id || !box_) return;
-  box_.className = 'f'; box_.innerHTML = cards.map(k => `<div class="row nw"><div class="grow"><b>${esc(k.name)}</b><br><span class="sm dim">${k.par.length} holes, par ${Golf.sum(k.par)}${k.sr && k.slope ? `, rating ${esc(k.sr)} / slope ${esc(k.slope)}` : ', no rating yet'}${k.guess ? '. Starting guess: check it against the club card' : k.map ? '. From OpenStreetMap' : ''}</span></div><button data-a="card" data-id="${esc(id)}" data-k="${esc(k.id)}">Edit</button></div>`).join('') + `<div><button data-a="card" data-id="${esc(id)}" data-k="">Add another card</button></div>`;
+  box_.className = 'f'; box_.innerHTML = cards.map(k => `<div class="row nw"><div class="grow"><b>${esc(k.name)}</b><br><span class="sm dim">${k.par.length} holes, par ${Golf.sum(k.par)}${k.sr && k.slope ? `, rating ${esc(k.sr)} / slope ${esc(k.slope)}` : ', no rating yet'}${k.guess ? '. Starting guess: check it against the club card' : k.map ? `. From OpenStreetMap${k.est ? `, ${k.est === k.par.length ? 'pars' : `${k.est} pars`} estimated from hole length` : ''}${k.noi ? `${k.est ? ' and' : ','} index is a guess` : ''}` : ''}</span></div><button data-a="card" data-id="${esc(id)}" data-k="${esc(k.id)}">Edit</button></div>`).join('') + `<div><button data-a="card" data-id="${esc(id)}" data-k="">Add another card</button></div>`;
   cView?.end(); cView = null; const cv = $('#cmap'), g = await land(id);
   if (!cv?.isConnected) return; const L = g && layer(id, g); if (!g || (g.bare && !L)) { cv.closest('.map').hidden = true; return; }
   const by = () => { const b = $('#cph'); if (!b) return; const on = L && !L.dead; b.hidden = !on || g.bare; b.textContent = photo ? 'Drawn' : 'Photo'; b.style.fontSize = '13px'; $('#cby').textContent = on && photo ? L.src.by : '© OpenStreetMap contributors'; if (g.bare && !on) cv.closest('.map').hidden = true; };
-  cView = new View(cv, { max: 14, draw(x, v) { ground(x, v, g, L); by(); const k = cards[0]; (k?.g || []).forEach((p, i) => { if (p) { const [a, b] = v.at(p[0], -p[1]); tag(x, String(i + 1), a, b); } }); scaleBar(x, v); } }); cView.fit(g.bare ? [-650, -650, 650, 650] : flip(g.box), 22); by();
+  cView = new View(cv, { max: 14, draw(x, v) { ground(x, v, g, L); by(); const k = cards.find(k => k.g?.some(Boolean)); (k?.g || []).forEach((p, i) => { if (p) { const [a, b] = v.at(p[0], -p[1]); tag(x, String(i + 1), a, b); } }); scaleBar(x, v); } }); cView.fit(g.bare ? [-650, -650, 650, 650] : flip(g.box), 22); by();
 }
 
 /* ---------- rounds ---------- */
@@ -368,7 +370,7 @@ function play() {
   const lo = Math.max(1, pr - 2), nm = d => ({ '-3': 'Albatross', '-2': 'Eagle', '-1': 'Birdie', 0: 'Par', 1: 'Bogey', 2: 'Double', 3: 'Triple' }[d] || '+' + d), opts = Array.from({ length: 6 }, (_, i) => lo + i), big = g > lo + 5;
   const m = r.card.m?.[ci], oldMap = $('#hmapbox'), logged = SG.usable(p.sh?.[H], g);
   const full = pm === 'shot' && mapped(r.course.id); el.classList.toggle('full', full);
-  el.innerHTML = `<div class="mini"><b class="num">${label(r, H)}</b><span>Par ${pr}${m ? ` · ${m} m` : ''}<br>Index ${r.card.si[ci]}${sh > 0 ? `, ${sh} ${sh === 1 ? 'shot' : 'shots'}` : ''}</span><div class="seg" role="group" aria-label="View"><button data-a="pm" data-v="score" aria-pressed="false">Score</button><button data-a="pm" data-v="shot" aria-pressed="true">Map</button></div></div>
+  el.innerHTML = `<div class="mini"><b class="num">${label(r, H)}</b><span>Par ${pr}${m ? `, ${m} m` : ''}<br>Index ${r.card.si[ci]}${sh > 0 ? `, ${sh} ${sh === 1 ? 'shot' : 'shots'}` : ''}</span><div class="seg" role="group" aria-label="View"><button data-a="pm" data-v="score" aria-pressed="false">Score</button><button data-a="pm" data-v="shot" aria-pressed="true">Map</button></div></div>
   <div class="holes" role="group" aria-label="Holes">${r.idx.map((_, k) => `<button data-a="hole" data-v="${k}" ${k === H ? 'aria-current="true"' : ''} aria-label="Hole ${label(r, k)}${p.s[k] ? ', scored ' + (p.s[k] < 0 ? 'pick up' : p.s[k]) : ''}">${label(r, k)}<b>${p.s[k] < 0 ? 'P' : p.s[k] || '·'}</b></button>`).join('')}</div>
   <div class="pad" style="padding-bottom:24px;gap:16px"><div class="sign ${pm}"><b class="num">${label(r, H)}</b><div class="f"><div class="row"><button data-a="par" aria-label="Par ${pr}, tap to change">Par ${pr}</button><button data-a="si" aria-label="Stroke index ${r.card.si[ci]}, tap to change">Index ${r.card.si[ci]}</button></div><p class="sm dim">${esc(r.course.name)}${m ? ` · ${m} m` : ''}${sh ? ` · ${sh > 0 ? `you get ${sh} ${sh === 1 ? 'shot' : 'shots'}` : `you give ${-sh}`}` : ''}</p></div></div>
    <div class="seg pmode" role="group" aria-label="View"><button data-a="pm" data-v="score" aria-pressed="${pm === 'score'}">Score</button><button data-a="pm" data-v="shot" aria-pressed="${pm === 'shot'}">Map</button></div>
@@ -421,7 +423,7 @@ const ICON = { gzoom: '<circle cx="12" cy="13" r="7"/><path d="M12 13V4l5 2-5 2"
 async function holeMap(r) {
   hView?.end(); hView = null; fresh(); const key = r.id + ':' + H, ci = r.idx[H], id = r.course.id; K.key = key; cad();
   const g = await land(id), slot = $('#hmapslot'); if (!slot || K.key !== key || R()?.id !== r.id) return;
-  const L = g && layer(id, g), none = !g || (!g.g.length && (!L || L.dead)); if (none) { if (mapped(id)) { noMap.add(id); return play(); } return cad(); }
+  const L = g && layer(id, g), none = !g || (!g.g.length && !g.k.length && (!L || L.dead)); if (none) { if (mapped(id)) { noMap.add(id); return play(); } return cad(); }
   if (!mapped(id)) { noMap.delete(id); if (mapped(id) && pm === 'shot') return play(); }
   const mk = mapCard(g, r); if (!r.card.g?.[ci] && mk?.g[ci]) setGreen(r, ci, mk.g[ci]);
   K.g = g; K.lay = L; K.line = mapLine(g, r, ci); K.green = greenOf(g, r, ci); K.tee = K.line?.[0].map(Math.round) || r.card.t?.[ci] || null; K.stand = !(r.players[0].sh?.[H] || []).length && K.tee || null;
@@ -431,7 +433,7 @@ async function holeMap(r) {
   const dot = (x, q, c, n) => { x.fillStyle = c; x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.arc(...q, n, 0, 7); x.fill(); x.stroke(); };
   hView = new View($('canvas', b), {
     max: 40, fixed: true, draw(x, v) {
-      const wasLit = K.lit; ground(x, v, g, L); K.lit = lit(L); if (L?.dead && g.bare) { noMap.add(id); return setTimeout(play); } if (wasLit !== undefined && wasLit !== K.lit) setTimeout(cad);
+      const wasLit = K.lit; ground(x, v, g, L); K.lit = lit(L); if (L?.dead && g.bare && !g.k.length) { noMap.add(id); return setTimeout(play); } if (wasLit !== undefined && wasLit !== K.lit) setTimeout(cad);
       const t = K.green, at = p => v.at(p[0], -p[1]), sh = (R()?.players[0].sh?.[H] || []).filter(q => q.x != null).map(q => [q.x, q.y]), used = [];
       const path = (ps, c, w, d = []) => { x.setLineDash(d); x.strokeStyle = c; x.lineWidth = w; x.lineJoin = 'round'; x.beginPath(); ps.forEach((p, i) => i ? x.lineTo(...at(p)) : x.moveTo(...at(p))); x.stroke(); x.setLineDash([]); };
       if (t?.p.length > 2) { path([...t.p, t.p[0]], '#fff', K.lit ? 2 : 1.5); }
@@ -504,6 +506,12 @@ function locate() {
 const LIE = [['tee', 'Tee'], ['fairway', 'Fairway'], ['rough', 'Rough'], ['sand', 'Bunker'], ['recovery', 'Trees'], ['green', 'Green']], lieName = l => LIE.find(x => x[0] === l)?.[1].toLowerCase() || l;
 const bag = () => S.docs.bag?.clubs || Caddie.SET.map(([n], i) => ({ id: 'c' + i, n, d: 0 })), clubName = id => bag().find(c => c.id === id)?.n || '';
 const lieAt = (g, w) => { const on = l => g[l].some(p => inside(w, p)); return on('g') ? 'green' : on('b') ? 'sand' : on('t') ? 'tee' : on('f') ? 'fairway' : g.f.length ? 'rough' : null; }; // no fairways drawn: can't tell
+// Same distance, but a little left or right if the middle of the fairway is sand or water there
+function dodge(p, ball, fw) {
+  const bad = [...K.g.b, ...K.g.w], ok = q => fw.some(f => inside(q, f)) && !bad.some(b => inside(q, b) || Caddie.toPoly(q, b) < 9);
+  for (let i = 0; i < 25; i++) { const a = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .02, c = Math.cos(a), s = Math.sin(a), x = p[0] - ball[0], y = p[1] - ball[1], q = [ball[0] + x * c - y * s, ball[1] + x * s + y * c]; if (ok(q)) return q; }
+  return p;
+}
 // Everything the shot panel needs, worked out from the ball, the green and the bag
 function plan() {
   const r = R(), p = r.players[0], ci = r.idx[H], par = r.card.par[ci], sh = p.sh?.[H] || [], t = K.green, onMap = K.stand && t;
@@ -515,7 +523,7 @@ function plan() {
   const td = K.target && K.stand ? D(K.stand, K.target) : null; o.td = td;
   if (lie !== 'green' && (td || d)) o.sug = Caddie.suggest({ d: td || d, lie, clubs, adj: K.adj, ball: K.stand, green: t?.c, fw: o.fw || [], target: !!td });
   const mid = o.sug?.land || (o.span && !o.sug ? Caddie.landing(K.stand, t.c, Math.min((o.span.from + o.span.to) / 2, 230), o.fw) : null);
-  K.aim = !td && mid && (!o.sug || o.sug.land) ? mid.p : !td && onMap && d > 230 ? along(K.line && !sh.length ? K.line : [K.stand, t.c], K.stand, o.sug?.club.e || 200) : null; o.mid = o.span && Math.round((o.span.from + o.span.to) / 2); return o;
+  K.aim = !td && mid && (!o.sug || o.sug.land) ? dodge(mid.p, K.stand, o.fw || []) : !td && onMap && d > 230 ? along(K.line && !sh.length ? K.line : [K.stand, t.c], K.stand, o.sug?.club.e || 200) : null; o.mid = o.span && Math.round((o.span.from + o.span.to) / 2); return o;
 }
 const cells = a => `<div class="dist num">${a.map(([v, n]) => `<div><b>${v}</b><span>${n}</span></div>`).join('')}</div>`;
 function cad() {
