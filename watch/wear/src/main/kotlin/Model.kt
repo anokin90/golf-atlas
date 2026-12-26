@@ -66,7 +66,7 @@ object Model {
     private fun load(id: String, then: () -> Unit) = net.execute { val c = fetch("data/geo/%02d.json".format(Course.shard(id)))?.let { runCatching { Course.find(it, id) }.getOrNull() }; main.post { course = c; then() } }
 
     fun near() { val h = here ?: return; if (all.isEmpty()) return; rows = all.map { it to Course.away(h.latitude, h.longitude, it) }.filter { it.second < 80 }.sortedBy { it.second }.take(6).map { it.first }; note = if (rows.isEmpty()) "No course within 80 km" else "" }
-    fun away(r: Row): String { val h = here ?: return ""; val d = Course.away(h.latitude, h.longitude, r); return if (d < 1.5) "You’re here" else "${d.roundToInt()} km" }
+    fun away(r: Row): String { val h = here ?: return ""; val d = Course.away(h.latitude, h.longitude, r); return if (d < 1.5 && r.id == rows.firstOrNull()?.id) "You’re here" else if (d < 10) "%.1f km".format(d) else "${d.roundToInt()} km" }
 
     fun located(l: Location) {
         if (demo) return; here = l; val r = round; if (r == null) { byGreen = false; near(); return }
@@ -110,6 +110,7 @@ object Model {
 
     /* ---------- distances ---------- */
     private val spot: Pt? get() { val c = course ?: return null; val h = here ?: return null; return if (h.accuracy < 60) c.at(h.latitude, h.longitude) else null }
+    val onGreen: Boolean get() { val g = round?.green() ?: return false; val me = spot ?: return false; return course?.on(g, me) == true }
     val yards: Yards? get() { val g = round?.green() ?: return null; val me = spot ?: return null; return if (me.to(g) < 900) course?.yards(g, me) else null }
     val lastShot: Int? get() { val c = course ?: return null; val s = round?.shots(c)?.lastOrNull() ?: return null; val me = spot ?: return null; return c.at(s.lat, s.lon).to(me).roundToInt().takeIf { it > 5 } }
 
@@ -144,7 +145,7 @@ object Model {
         fun at(p: Pt): Location = place(c.lat + p.y / 110600, c.lon + p.x / (111320 * cos(c.lat * PI / 180)))
         r.hole = 4; for (i in 0..3) r.scores[i] = r.par[i] + i % 2
         val a = at(t); r.swings.add(Swing(1, a.latitude, a.longitude, 17.0, 4, false, 3.1, .86, .28)); r.bag = listOf("Driver" to 205, "7 iron" to 140, "5 iron" to 160, "3 wood" to 185, "Pitching wedge" to 105); r.others = listOf(Other("Bob", 19, 3, 4)); r.link = Link("x", "BN3FUD", "p0")
-        val f = if (what == "score") { val b = at(Pt(g.x, g.y - 25)); r.scores[2] = null; r.swings.add(Swing(2, b.latitude, b.longitude, 13.0, 4)); r.swings.add(Swing(3, a.latitude, a.longitude, 13.0, 2)); r.reached = 4; 1.0 } else .25
+        val f = if ((what == "score" || what == "green")) { val b = at(Pt(g.x, g.y - 25)); r.scores[2] = null; r.swings.add(Swing(2, b.latitude, b.longitude, 13.0, 4)); r.swings.add(Swing(3, a.latitude, a.longitude, 13.0, 2)); r.reached = 4; 1.0 } else .25
         here = at(Pt(t.x + (g.x - t.x) * f, t.y + (g.y - t.y) * f)); page = mapOf("score" to 1, "more" to 2)[what] ?: 0; tick++
     }
 }

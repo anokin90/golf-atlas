@@ -1,0 +1,72 @@
+name: Watch apps
+on:
+  push:
+    branches: [main]
+    paths: ['watch/**', 'cloud/**', 'live.js', '.github/workflows/watch.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: watch-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apple:
+    name: Apple Watch
+    runs-on: macos-15-intel # picked up in seconds, where the newer Macs can queue for an hour
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Test the logic, with a real phone copy to talk to
+        run: |
+          set -o pipefail
+          ./watch/ci.sh swift test --package-path watch/apple 2>&1 | tee test.log | tail -60
+      - name: Build the app
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          xcodebuild -project watch/apple/GolfAtlas.xcodeproj -scheme GolfAtlas -configuration Debug -destination 'generic/platform=watchOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | tail -30
+      - name: Take pictures of it on a watch
+        run: ./watch/apple/shots.sh dd/Build/Products/Debug-watchsimulator/GolfAtlas.app shots
+      - uses: actions/upload-artifact@v4
+        with: { name: apple-screens, path: shots, retention-days: 7 }
+      - if: failure()
+        run: |
+          cat test.log build.log 2>/dev/null | grep -E "error:|failed|timed out" | sort -u | head -25 | while read -r l; do echo "::error::${l:0:400}"; done
+  wear:
+    name: Wear OS
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - name: Get Gradle
+        run: |
+          curl -fsSLo g.zip https://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+          curl -fsSL https://services.gradle.org/distributions/gradle-9.9.4-bin.zip.sha256 | awk '{print $1"  g.zip"}' | sha256sum -c -
+          unzip -q g.zip -d "$RUNNER_TEMP"; echo "$RUNNER_TEMP/gradle-9.9.4/bin" >> "$GITHUB_PATH"
+      - name: Test the logic, with a real phone copy to talk to
+        run: |
+          set -o pipefail
+          ./watch/ci.sh gradle --no-daemon -q -p watch/wear testDebugUnitTest 2>&1 | tee test.log | tail -60
+      - name: Build the app
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          gradle --no-daemon -q -p watch/wear assembleRelease 2>&1 | tee build.log | tail -40
+          cp watch/wear/build/outputs/apk/release/*-release.apk golf-atlas-wear.apk; ls -l golf-atlas-wear.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: golf-atlas-wear, path: golf-atlas-wear.apk, retention-days: 30 }
+      - name: Take pictures of it on a watch
+        run: ./watch/wear/shots.sh golf-atlas-wear.apk shots
+      - uses: actions/upload-artifact@v4
+        with: { name: wear-screens, path: shots, retention-days: 7 }
+      - if: failure()
+        run: |
+          cat test.log build.log 2>/dev/null | grep -E "^e: |rror:|FAILED|went wrong|timed out|Could not" | sort -u | head -25 | while read -r l; do echo "::error::${l:0:400}"; done

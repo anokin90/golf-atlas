@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.wear.ambient.AmbientLifecycleObserver
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.ScalingLazyListScope
+import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.material3.*
@@ -129,26 +130,27 @@ private fun ScalingLazyListScope.past(r: Round) { Model.tick; item { Big(r.cours
 @Composable private fun Distances(r: Round) = Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 14.dp), Arrangement.SpaceBetween, Alignment.CenterHorizontally) {
     val y = Model.yards; Text("Hole ${r.label(r.hole)}, par ${r.par[r.hole]}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold); val club = y?.let { r.club(it.middle) }
     if (y != null) Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        if (y.back != null) Side("Back", y.back); Text("${y.middle}", Modifier.semantics { contentDescription = "${y.middle} metres to the middle" }, color = Flag, fontSize = 60.sp, lineHeight = 62.sp, fontWeight = FontWeight.ExtraBold); if (y.front != null) Side("Front", y.front); if (club != null) Text(club, fontSize = 15.sp, maxLines = 1)
+        val on = Model.onGreen; if (on) Small("On the green") else if (y.back != null) Side("Back", y.back); Text("${y.middle}", Modifier.semantics { contentDescription = "${y.middle} metres to the middle" }, color = Flag, fontSize = 60.sp, lineHeight = 62.sp, fontWeight = FontWeight.ExtraBold); if (on) Small("to the middle") else if (y.front != null) Side("Front", y.front); if (club != null) Text(club, fontSize = 15.sp, maxLines = 1)
     } else Small(if (r.green() == null || Model.course == null) "No map for this hole" else if (Model.here == null) "Finding you…" else "You’re not near this hole")
     val d = Model.lastShot; val n = r.shots(Model.course).size
-    CompactButton({ Model.page = 1 }, colors = ButtonDefaults.filledTonalButtonColors()) { Text(if (d != null) "Last shot $d m" else if (n > 0) "$n ${if (n == 1) "shot" else "shots"} felt" else r.scores[r.hole]?.let { "Score $it" } ?: "Score", maxLines = 1) }
+    CompactButton({ Model.page = 1 }, colors = ButtonDefaults.filledTonalButtonColors()) { val k = r.fill(Model.course); Text(if (k != null && r.scores[r.hole] == null) "Score ${k.s}?" else if (d != null) "Last shot $d m" else if (n > 0) "$n ${if (n == 1) "shot" else "shots"} felt" else r.scores[r.hole]?.let { "Score $it" } ?: "Score", maxLines = 1) }
 }
 @Composable private fun Side(n: String, v: Int) = Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { Text(n, color = Quiet, fontSize = 17.sp); Text("$v", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
 
 @Composable private fun Score(r: Round) {
     val c = Model.course; val g = r.fill(c); val s = r.scores[r.hole]; val par = r.par[r.hole]; val v = s ?: g?.s; val u = r.putts[r.hole]; val n = r.shots(c).size
-    Page {
-        item { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Turn("‹", "Previous hole", r.hole > 0) { Model.turn(-1) }; Column(horizontalAlignment = Alignment.CenterHorizontally) { Big("Hole ${r.label(r.hole)}"); Small("Par $par") }; Turn("›", "Next hole", r.hole + 1 < r.idx.size) { Model.turn(1) } } }
-        item { Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly, Alignment.CenterVertically) { Step("−", "One less") { Model.setScore((v ?: par + 1) - 1) }; Text(if (v == null) "–" else if (v < 0) "P" else if (s == null) "$v?" else "$v", fontSize = 44.sp, fontWeight = FontWeight.ExtraBold, color = if (v == null) Quiet else if (s == null) Flag else Color.White); Step("+", "One more") { Model.setScore((v ?: par - 1) + 1) } } }
+    // Starts at the very top, so the score, the putts and Save all show at once on a round face
+    ScalingLazyColumn(Modifier.fillMaxSize(), rememberScalingLazyListState(0), PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 44.dp), verticalArrangement = Arrangement.spacedBy(3.dp), horizontalAlignment = Alignment.CenterHorizontally, autoCentering = null) {
+        item { Row(verticalAlignment = Alignment.CenterVertically) { Turn("‹", "Previous hole", r.hole > 0) { Model.turn(-1) }; Text("Hole ${r.label(r.hole)}, par $par", fontSize = 15.sp, fontWeight = FontWeight.Bold); Turn("›", "Next hole", r.hole + 1 < r.idx.size) { Model.turn(1) } } }
+        item { Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly, Alignment.CenterVertically) { Step("−", "One less") { Model.setScore((v ?: par + 1) - 1) }; Text(if (v == null) "–" else if (v < 0) "P" else if (s == null) "$v?" else "$v", fontSize = 40.sp, fontWeight = FontWeight.ExtraBold, color = if (v == null) Quiet else if (s == null) Flag else Color.White); Step("+", "One more") { Model.setScore((v ?: par - 1) + 1) } } }
         item { Small("Putts") }
-        item { Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) { for (k in 0..4) { val on = u == k; val maybe = u == null && g?.u == k; Box(Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(10.dp)).background(if (on) Flag else Color(0xFF2C3233)).then(if (maybe) Modifier.border(2.dp, Flag, RoundedCornerShape(10.dp)) else Modifier).clickable { Model.setPutts(k) }, Alignment.Center) { Text(if (maybe) "$k?" else "$k", color = if (on) Color.Black else if (maybe) Flag else Color.White, fontWeight = FontWeight.Bold) } } } }
-        if (v != null) item { val last = r.hole + 1 >= r.idx.size; if (!last || g != null) Tap(if (s == null) (if (last) "Save $v" else "Save $v, next hole") else if (last) "Save" else "Next hole", strong = true) { Model.next(); if (!last) Model.page = 0 } }
+        item { Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) { for (k in 0..4) { val on = u == k; val maybe = u == null && g?.u == k; Box(Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(10.dp)).background(if (on) Flag else Color(0xFF2C3233)).then(if (maybe) Modifier.border(2.dp, Flag, RoundedCornerShape(10.dp)) else Modifier).clickable { Model.setPutts(k) }, Alignment.Center) { Text(if (maybe) "$k?" else "$k", color = if (on) Color.Black else if (maybe) Flag else Color.White, fontWeight = FontWeight.Bold) } } } }
+        if (v != null) item { val last = r.hole + 1 >= r.idx.size; if (!last || g != null) Button({ Model.next(); if (!last) Model.page = 0 }, Modifier.fillMaxWidth(.8f).height(42.dp)) { Text(if (s == null) (if (last) "Save $v" else "Save $v, next hole") else if (last) "Save" else "Next hole", Modifier.fillMaxWidth(), textAlign = TextAlign.Center, maxLines = 1) } }
         if (Model.feel) { item { Small("Shots felt") }; item { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) { Turn("−", "Take the last shot away", n > 0) { Model.dropShot() }; Text("$n", fontSize = 22.sp, fontWeight = FontWeight.Bold); Turn("+", "Add a shot from here", Model.here != null) { Model.addShot() } } } }
     }
 }
-@Composable private fun Step(t: String, say: String, f: () -> Unit) = Box(Modifier.size(50.dp).clip(CircleShape).background(Sea).clickable(onClick = f).semantics { contentDescription = say }, Alignment.Center) { Text(t, fontSize = 28.sp, fontWeight = FontWeight.Bold) }
-@Composable private fun Turn(t: String, say: String, on: Boolean, f: () -> Unit) = Box(Modifier.size(44.dp).clip(CircleShape).clickable(on, onClick = f).semantics { contentDescription = say }, Alignment.Center) { Text(t, fontSize = 26.sp, color = if (on) Color.White else Color(0xFF555B5C)) }
+@Composable private fun Step(t: String, say: String, f: () -> Unit) = Box(Modifier.size(46.dp).clip(CircleShape).background(Sea).clickable(onClick = f).semantics { contentDescription = say }, Alignment.Center) { Text(t, fontSize = 28.sp, fontWeight = FontWeight.Bold) }
+@Composable private fun Turn(t: String, say: String, on: Boolean, f: () -> Unit) = Box(Modifier.size(40.dp).clip(CircleShape).clickable(on, onClick = f).semantics { contentDescription = say }, Alignment.Center) { Text(t, fontSize = 26.sp, color = if (on) Color.White else Color(0xFF555B5C)) }
 
 @Composable private fun More(r: Round) {
     var sure by remember { mutableStateOf(false) }; val a = Model.taught
