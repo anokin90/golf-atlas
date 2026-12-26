@@ -129,19 +129,19 @@ struct ScoreView: View {
         if let r = m.round {
             let g = r.fill(m.course), s = r.scores[r.hole], par = r.par[r.hole], v = s ?? g?.s, last = r.hole + 1 >= r.idx.count, n = r.shots(m.course).count
             ScrollView {
-                VStack(spacing: 6) {
+                VStack(spacing: 2) {
                     HStack { Button { m.turn(-1) } label: { Image(systemName: "chevron.left") }.disabled(r.hole == 0).accessibilityLabel("Previous hole"); Spacer(); Text("Hole \(r.label(r.hole)), par \(par)").font(.headline); Spacer(); Button { m.turn(1) } label: { Image(systemName: "chevron.right") }.disabled(last).accessibilityLabel("Next hole") }.buttonStyle(.plain).font(.title3).padding(.horizontal, 6)
-                    HStack { step("minus", "One less") { m.setScore((v ?? par + 1) - 1) }; Text(v.map { $0 < 0 ? "P" : s == nil ? "\($0)?" : "\($0)" } ?? "–").font(.system(size: 46, weight: .heavy, design: .rounded)).monospacedDigit().frame(maxWidth: .infinity).foregroundStyle(v == nil ? Color.quiet : s == nil ? Color.flag : .white); step("plus", "One more") { m.setScore((v ?? par - 1) + 1) } }
+                    HStack { step("minus", "One less") { m.setScore((v ?? par + 1) - 1) }; Text(v.map { $0 < 0 ? "P" : s == nil ? "\($0)?" : "\($0)" } ?? "–").font(.system(size: 40, weight: .heavy, design: .rounded)).monospacedDigit().frame(maxWidth: .infinity).foregroundStyle(v == nil ? Color.quiet : s == nil ? Color.flag : .white); step("plus", "One more") { m.setScore((v ?? par - 1) + 1) } }
                     Text("Putts").font(.footnote).foregroundStyle(Color.quiet)
                     HStack(spacing: 4) { ForEach(0..<5) { k in putt(k, on: r.putts[r.hole] == k, maybe: r.putts[r.hole] == nil && g?.u == k) } }
-                    if let v, !last || g != nil { Button(s == nil ? (last ? "Save \(v)" : "Save \(v), next hole") : last ? "Save" : "Next hole") { m.next(); if !last { withAnimation { page = 0 } } }.buttonStyle(.borderedProminent).foregroundStyle(.black) }
+                    if let v, !last || g != nil { Button(s == nil ? (last ? "Save \(v)" : "Save \(v), next hole") : last ? "Save" : "Next hole") { m.next(); if !last { withAnimation { page = 0 } } }.controlSize(.small).padding(.top, 3).buttonStyle(.borderedProminent).foregroundStyle(.black) }
                     if m.feel { HStack { Text("Shots felt").font(.footnote).foregroundStyle(Color.quiet); Spacer(); small("minus", "Take the last shot away") { m.dropShot() }.disabled(n == 0); Text("\(n)").font(.title3.bold()).monospacedDigit(); small("plus", "Add a shot from here") { m.addShot() }.disabled(m.here == nil) }.padding(.top, 4) }
                 }
             }
         }
     }
     private func putt(_ k: Int, on: Bool, maybe: Bool) -> some View {
-        Button { m.setPutts(k) } label: { Text(maybe ? "\(k)?" : "\(k)").bold(maybe).frame(maxWidth: .infinity, minHeight: 34).background(on ? Color.flag : Color(white: 0.18), in: RoundedRectangle(cornerRadius: 8)).overlay { if maybe { RoundedRectangle(cornerRadius: 8).strokeBorder(Color.flag, lineWidth: 2) } }.foregroundStyle(on ? .black : maybe ? Color.flag : .white) }.buttonStyle(.plain)
+        Button { m.setPutts(k) } label: { Text(maybe ? "\(k)?" : "\(k)").bold(maybe).frame(maxWidth: .infinity, minHeight: 30).background(on ? Color.flag : Color(white: 0.18), in: RoundedRectangle(cornerRadius: 8)).overlay { if maybe { RoundedRectangle(cornerRadius: 8).strokeBorder(Color.flag, lineWidth: 2) } }.foregroundStyle(on ? .black : maybe ? Color.flag : .white) }.buttonStyle(.plain)
     }
     private func small(_ i: String, _ l: String, _ f: @escaping () -> Void) -> some View { Button(action: f) { Image(systemName: i).font(.body.bold()).frame(width: 40, height: 40).background(Color(white: 0.18), in: Circle()) }.buttonStyle(.plain).accessibilityLabel(l) }
     private func step(_ i: String, _ l: String, _ f: @escaping () -> Void) -> some View { Button(action: f) { Image(systemName: i).font(.title2.bold()).frame(width: 46, height: 46).background(Color.sea, in: Circle()) }.buttonStyle(.plain).accessibilityLabel(l) }
