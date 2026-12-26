@@ -82,6 +82,7 @@ function custom() {
   const mine = Object.entries(S.docs).filter(([k]) => k.startsWith('x_')).map(([k, v]) => ({ ...shape([k, v.name, v.st, v.sub, v.lat ?? null, v.lon ?? null, v.h || 0, v.par || 0, '', '', 32, '']) }));
   C = BASE.concat(mine).sort((a, b) => a.name.localeCompare(b.name)); byId = Object.fromEntries(C.map(c => [c.id, c]));
 }
+const noMap = new Set(), mapped = id => !noMap.has(id) && !!byId[id] && (!!(byId[id].fl & 4) || (!!Photos.source(byId[id].st) && byId[id].lat != null));
 const geoCache = {};
 const shard = i => { let h = 0; for (const ch of i) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 48; };
 async function geo(id) {
@@ -96,6 +97,11 @@ async function geo(id) {
     g.box = box(all); g.ready = 1;
   }
   return g;
+}
+// A course nobody has drawn still has a map wherever there are aerial photos
+async function land(id) {
+  const g = await geo(id), c = byId[id]; if (g || !c || c.lat == null || !Photos.source(c.st)) return g;
+  return geoCache['b' + id] ||= { i: id, c: [c.lat, c.lon], o: [], f: [], g: [], b: [], t: [], w: [], r: [], d: [], k: [], mid: [], box: [-1300, -1300, 1300, 1300], ready: 1, bare: true };
 }
 const centre = p => { let a = 0, x = 0, y = 0; p.forEach(([x0, y0], i) => { const [x1, y1] = p[(i + 1) % p.length], c = x0 * y1 - x1 * y0; a += c; x += (x0 + x1) * c; y += (y0 + y1) * c; }); return a ? [x / 3 / a, y / 3 / a] : p[0]; };
 const box = p => p.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [1e9, 1e9, -1e9, -1e9]);
@@ -120,33 +126,41 @@ function saveCard(cid, card) {
 /* ---------- pan and zoom canvas ---------- */
 class View {
   constructor(cv, o) {
-    Object.assign(this, { cv, o, x: 0, y: 0, k: 1, k0: 1, p: new Map() });
+    Object.assign(this, { cv, o, x: 0, y: 0, k: 1, k0: 1, co: 1, si: 0, p: new Map() });
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(cv);
     const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-    cv.addEventListener('pointerdown', e => { this.p.set(e.pointerId, at(e)); try { cv.setPointerCapture(e.pointerId); } catch {} this.mv = this.p.size > 1 ? 99 : 0; });
+    cv.addEventListener('pointerdown', e => { const q = at(e); this.p.set(e.pointerId, q); try { cv.setPointerCapture(e.pointerId); } catch {} this.mv = this.p.size > 1 ? 99 : 0; this.hold = this.p.size === 1 ? o.grab?.(q, this) : null; });
     cv.addEventListener('pointermove', e => {
       const a = this.p.get(e.pointerId); if (!a) return;
       const b = at(e), q = [...this.p.values()];
       if (q.length > 1) {
         const o = q.find(v => v !== a); if (!o) return;
         const f = D(b, o) / (D(a, o) || 1); this.zoom(f, (a[0] + o[0]) / 2, (a[1] + o[1]) / 2);
-        this.x -= (b[0] - a[0]) / 2 / this.k; this.y -= (b[1] - a[1]) / 2 / this.k;
-      } else { this.mv += D(a, b); if (this.mv > 6 && !this.home) { this.x -= (b[0] - a[0]) / this.k; this.y -= (b[1] - a[1]) / this.k; } }
+        this.slide(a, b, .5);
+      } else { this.mv += D(a, b); if (this.mv > 6 && this.hold) { this.p.set(e.pointerId, b); return this.hold(b); } if (this.mv > 6 && !this.home) this.slide(a, b, 1); }
       this.p.set(e.pointerId, b); this.clamp(); this.draw();
     });
-    const up = e => { const a = this.p.get(e.pointerId); this.p.delete(e.pointerId); if (a && e.type === 'pointerup' && this.mv < 7) o.tap?.(a, this); else o.moved?.(this); };
+    const up = e => { const a = this.p.get(e.pointerId); this.p.delete(e.pointerId); this.hold = null; if (a && e.type === 'pointerup' && this.mv < 7) o.tap?.(a, this); else o.moved?.(this); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', e => { if (this.home && !e.ctrlKey && !o.wheel) return; if (this.home && e.deltaY > 0) return; e.preventDefault(); this.zoom(Math.exp(-e.deltaY * .0022), ...at(e)); this.draw(); clearTimeout(this.wt); this.wt = setTimeout(() => o.moved?.(this), 160); }, { passive: false });
     cv.style.touchAction = 'pan-y';
   }
   get home() { return this.k <= this.k0 * 1.02; }
-  size() { const w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w || !h) return; const f = !this.w || this.home; this.w = w; this.h = h; this.d = Math.min(devicePixelRatio || 1, 2.5); this.cv.width = w * this.d; this.cv.height = h * this.d; if (f && this.r) this.fit(this.r, this.pd); if (this.want) { this.fit(...this.want, false); this.want = null; } this.draw(true); }
+  size() { const w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w || !h) return; const f = !this.w || this.home; this.w = w; this.h = h; this.d = Math.min(devicePixelRatio || 1, 2.5); this.cv.width = w * this.d; this.cv.height = h * this.d; if (f && this.r) this.fit(this.r, this.pd); if (this.want) { this.fit(...this.want, false); this.want = null; } if (this.lk) this.look(...this.lk); this.draw(true); }
   fit(r, pd = 14, base = true) { if (base) { this.r = r; this.pd = pd; } if (!this.w) { if (!base) this.want = [r, pd]; return; } this.k = Math.min((this.w - 2 * pd) / Math.max(r[2] - r[0], 1e-6), (this.h - 2 * pd) / Math.max(r[3] - r[1], 1e-6)); if (base) this.k0 = this.k; this.x = (r[0] + r[2]) / 2; this.y = (r[1] + r[3]) / 2; this.touch(); this.draw(); }
-  touch() { this.cv.style.touchAction = this.home ? 'pan-y' : 'none'; }
-  zoom(f, px = this.w / 2, py = this.h / 2) { const [a, b] = this.inv(px, py); this.k = Math.min(Math.max(this.k * f, this.k0), this.k0 * (this.o.max || 12)); const [c, d] = this.inv(px, py); this.x += a - c; this.y += b - d; if (this.home && this.r) { this.k = this.k0; this.x = (this.r[0] + this.r[2]) / 2; this.y = (this.r[1] + this.r[3]) / 2; } this.touch(); }
+  touch() { this.cv.style.touchAction = this.home && !this.o.fixed ? 'pan-y' : 'none'; }
+  slide(a, b, f) { const p = this.inv(...a), q = this.inv(...b); this.x += (p[0] - q[0]) * f; this.y += (p[1] - q[1]) * f; this.lk = null; }
+  turn(a) { this.co = Math.cos(a); this.si = Math.sin(a); }
+  // Turn the map by an angle and frame some points, leaving room [top, right, bottom, left] for what sits on top
+  look(pts, a, pd) {
+    this.lk = [pts, a, pd]; if (!this.w) return; this.turn(a); const { co, si, w, h } = this, [t, r, b, l] = pd, q = box(pts.map(([x, y]) => [x * co - y * si, x * si + y * co]));
+    this.k = Math.min(Math.max(Math.min((w - l - r) / Math.max(q[2] - q[0], 1e-6), (h - t - b) / Math.max(q[3] - q[1], 1e-6)), this.k0), this.k0 * (this.o.max || 12));
+    const X = (q[0] + q[2]) / 2 - (l - r) / 2 / this.k, Y = (q[1] + q[3]) / 2 - (t - b) / 2 / this.k; this.x = X * co + Y * si; this.y = Y * co - X * si; this.touch(); this.draw();
+  }
+  zoom(f, px = this.w / 2, py = this.h / 2) { this.lk = null; const [a, b] = this.inv(px, py); this.k = Math.min(Math.max(this.k * f, this.k0), this.k0 * (this.o.max || 12)); const [c, d] = this.inv(px, py); this.x += a - c; this.y += b - d; if (this.home && this.r) { this.k = this.k0; this.x = (this.r[0] + this.r[2]) / 2; this.y = (this.r[1] + this.r[3]) / 2; } this.touch(); }
   clamp() { if (!this.r) return; this.x = Math.min(Math.max(this.x, this.r[0]), this.r[2]); this.y = Math.min(Math.max(this.y, this.r[1]), this.r[3]); }
-  at(x, y) { return [(x - this.x) * this.k + this.w / 2, (y - this.y) * this.k + this.h / 2]; }
-  inv(px, py) { return [(px - this.w / 2) / this.k + this.x, (py - this.h / 2) / this.k + this.y]; }
+  at(x, y) { const a = (x - this.x) * this.k, b = (y - this.y) * this.k; return [a * this.co - b * this.si + this.w / 2, a * this.si + b * this.co + this.h / 2]; }
+  inv(px, py) { const a = px - this.w / 2, b = py - this.h / 2; return [(a * this.co + b * this.si) / this.k + this.x, (b * this.co - a * this.si) / this.k + this.y]; }
   draw(now) { if (now) return this.paint(); this.q ||= requestAnimationFrame(() => { this.q = 0; this.paint(); }); }
   paint() { if (!this.w) return; const g = this.cv.getContext('2d'); g.setTransform(this.d, 0, 0, this.d, 0, 0); g.clearRect(0, 0, this.w, this.h); this.o.draw(g, this); }
   end() { this.ro.disconnect(); }
@@ -245,10 +259,35 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && GP
 function toState() { if (!F.st) return atlas.fit(HOME); const p = C.filter(c => c.st === F.st && c.x != null); atlas.fit(HOME); atlas.fit(box(p.map(c => [c.x, c.y])), 40, false); atlas.touch(); }
 
 /* ---------- course drawing ---------- */
-const TURF = { o: '#5f9b4a', r: '#4f8a3f', f: '#8fc866', t: '#b9e08c', g: '#c8f29a', b: '#f6e3b4', w: '#3aa0c4', d: '#79ac5c' };
+const TURF = { o: '#55843f', r: '#4b7a38', f: '#7fb35a', t: '#a5d07b', g: '#bfeb92', b: '#f3e2b3', w: '#3b9cc0', d: '#6ba04e' };
+const EDGE = { g: ['#8cc566', 2.6], b: ['#cdb27a', 1], w: ['#8ccbe0', 1.2], t: ['#6d9c4b', .8] };
+// Drawn map: polygons with rounded corners, mown stripes on the fairways, and a fringe, lip or bank where there is one
 function turf(g, v, G) {
-  g.fillStyle = '#3f7436'; g.fillRect(0, 0, v.w, v.h);
-  for (const l of 'ordfwtbg') { g.beginPath(); for (const p of G[l]) { p.forEach(([x, y], i) => { const [a, b] = v.at(x, -y); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.closePath(); } g.fillStyle = TURF[l]; g.fill(); if (l === 'g') { g.strokeStyle = '#3f7436'; g.lineWidth = 1; g.stroke(); } }
+  g.fillStyle = '#3f6f33'; g.fillRect(0, 0, v.w, v.h);
+  for (const l of 'ordfwtbg') {
+    if (!G[l].length) continue; g.beginPath();
+    for (const p of G[l]) {
+      const q = p.map(([x, y]) => v.at(x, -y)), n = q.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if (l === 'o' || l === 't' || n < 4) q.forEach((a, i) => i ? g.lineTo(...a) : g.moveTo(...a));
+      else { g.moveTo(...mid(q[n - 1], q[0])); q.forEach((a, i) => g.quadraticCurveTo(...a, ...mid(a, q[(i + 1) % n]))); }
+      g.closePath();
+    }
+    const e = EDGE[l]; if (e && v.k > .25) { g.strokeStyle = e[0]; g.lineJoin = 'round'; g.lineWidth = e[1] * 2 * v.k; g.stroke(); }
+    g.fillStyle = TURF[l]; g.fill();
+    if (l === 'f' && v.k > .45) { g.save(); g.clip(); g.fillStyle = '#ffffff14'; const s = 9 * v.k, o = v.at(0, 0)[1] % (2 * s) - 2 * s; for (let y = o; y < v.h; y += 2 * s) g.fillRect(0, y, v.w, s); g.restore(); }
+  }
+}
+// One set of photos is kept at a time, for the course being looked at
+let lay = null;
+function layer(id, g) {
+  if (lay?.id === id) return lay; const s = byId[id] && Photos.source(byId[id].st); if (!s) return null;
+  lay = new Photos.Layer(s, g.c, () => { cView?.draw(); hView?.draw(); }); lay.id = id; return lay;
+}
+const lit = L => !!L && photo && !L.dead;
+function ground(x, v, g, L) {
+  if (!lit(L)) return turf(x, v, g);
+  if (L.full !== 1) g.bare ? (x.fillStyle = '#31452b', x.fillRect(0, 0, v.w, v.h)) : turf(x, v, g);
+  L.full = L.draw(x, v);
 }
 const tag = (g, t, x, y, bg = '#ffd60a', fg = '#0e2a30') => { g.font = '800 14px Overpass,sans-serif'; const w = Math.max(22, g.measureText(t).width + 10); g.fillStyle = bg; g.beginPath(); g.roundRect(x - w / 2, y - 11, w, 22, 6); g.fill(); g.fillStyle = fg; g.textAlign = 'center'; g.fillText(t, x, y + 5); g.textAlign = 'left'; };
 const scaleBar = (g, v) => { const m = [50, 100, 200, 500, 1000, 2000, 5000].find(m => m * v.k > 56) || 5000, w = m * v.k; g.fillStyle = '#fff'; g.fillRect(12, v.h - 14, w, 3); g.font = '600 13px Overpass,sans-serif'; g.fillText(m < 1000 ? m + ' m' : m / 1000 + ' km', 12, v.h - 20); };
@@ -260,19 +299,20 @@ async function course(id) {
   const c = byId[id], el = $('#v-course'); if (!c) { el.innerHTML = `<div class="pad"><h1>${C.length ? 'Course not found' : 'Loading…'}</h1><a href="#courses">Back to all courses</a></div>`; return; }
   const mine = done().filter(r => r.course.id === id), full = mine.filter(r => r.idx.length === 18 && Golf.complete(r)).map(r => Golf.tally(r, r.players[0]).gross), doc = saved(id), url = /^https:\/\//.test(c.web) ? c.web : '';
   const facts = [[c.h, 'holes' + (c.fl & 2 ? ' (counted from the map)' : '')], [c.par, 'par'], [mine.length, mine.length === 1 ? 'round here' : 'rounds here'], [full.length && Math.min(...full), 'best 18'], [full.length > 1 && Golf.r1(Golf.sum(full) / full.length), 'average']].filter(f => f[0]);
-  el.innerHTML = `${c.fl & 12 ? '<div class="map hero"><canvas id="cmap" role="img" aria-label="Map of the course drawn from OpenStreetMap"></canvas><div class="zoom"><button data-a="czin" aria-label="Zoom in">+</button><button data-a="czout" aria-label="Zoom out">−</button></div></div>' : ''}
+  el.innerHTML = `${c.fl & 12 || (Photos.source(c.st) && c.lat != null) ? '<div class="map hero"><canvas id="cmap" role="img" aria-label="Map of the course"></canvas><div class="zoom"><button data-a="czin" aria-label="Zoom in">+</button><button data-a="czout" aria-label="Zoom out">−</button><button id="cph" data-a="photo" hidden></button></div><p class="by" id="cby"></p></div>' : ''}
   <div class="pad"><div class="f"><h1>${esc(c.name)}</h1><p class="dim">${esc(where(c))}${c.al ? ` · also listed as ${esc(c.al)}` : ''}</p></div>
   <div class="row"><button class="go" data-a="setup" data-id="${esc(id)}">Start a round</button><button data-a="past" data-id="${esc(id)}">Add a past round</button><button data-a="wish" data-id="${esc(id)}" aria-pressed="${!!doc.fav}">${doc.fav ? 'On your want-to-play list' : 'Want to play'}</button></div>
   ${facts.length ? `<div class="facts num">${facts.map(f => `<div><b>${esc(f[0])}</b><span class="sm dim">${esc(f[1])}</span></div>`).join('')}</div>` : ''}
   ${c.fl & 1 ? '<p class="note">This club comes from a business directory and is not on the map yet, so check that it is still open.</p>' : ''}${c.fl & 16 ? `<p class="note">The map shows a course here but gives no name, so this one is named after the locality.</p>` : ''}
   <div class="duo"><div class="f"><h2>Scorecards</h2><div id="cards" class="dim">Loading…</div></div>
   <div class="f"><h2>Your rounds here</h2>${mine.length ? `<ul class="list">${mine.map(rrow).join('')}</ul>` : '<p class="dim">None yet.</p>'}</div></div>
-  <div class="row sm">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Club website</a>` : ''}${c.ph ? `<a href="tel:${esc(c.ph.split(/[;,/]/)[0].replace(/[^+\d]/g, ''))}">${esc(c.ph.split(/[;]/)[0])}</a>` : ''}${c.lat != null ? `<a href="https://www.google.com/maps/search/?api=1&query=${+c.lat},${+c.lon}" target="_blank" rel="noopener">Directions</a>` : ''}${c.fl & 32 ? `<button class="bad" data-a="delcourse" data-id="${esc(id)}">Remove this course</button>` : ''}</div></div>`;
+  <div class="row sm">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">Club website</a>` : ''}${c.ph ? `<a href="tel:${esc(c.ph.split(/[;,/]/)[0].replace(/[^+\d]/g, ''))}">${esc(c.ph.split(/[;]/)[0])}</a>` : ''}${c.lat != null ? `<a href="https://www.google.com/maps/search/?api=1&query=${+c.lat},${+c.lon}" target="_blank" rel="noopener">Directions</a>` : ''}${c.lat != null && !Photos.source(c.st) ? `<a href="https://www.google.com/maps/@?api=1&map_action=map&center=${+c.lat},${+c.lon}&zoom=17&basemap=satellite" target="_blank" rel="noopener">Satellite view in Google Maps</a>` : ''}${c.fl & 32 ? `<button class="bad" data-a="delcourse" data-id="${esc(id)}">Remove this course</button>` : ''}</div></div>`;
   const cards = await cardsFor(id), box_ = $('#cards'); if (route()[1] !== id || !box_) return;
   box_.className = 'f'; box_.innerHTML = cards.map(k => `<div class="row nw"><div class="grow"><b>${esc(k.name)}</b><br><span class="sm dim">${k.par.length} holes, par ${Golf.sum(k.par)}${k.sr && k.slope ? `, rating ${esc(k.sr)} / slope ${esc(k.slope)}` : ', no rating yet'}${k.guess ? '. Starting guess: check it against the club card' : k.map ? '. From OpenStreetMap' : ''}</span></div><button data-a="card" data-id="${esc(id)}" data-k="${esc(k.id)}">Edit</button></div>`).join('') + `<div><button data-a="card" data-id="${esc(id)}" data-k="">Add another card</button></div>`;
-  cView?.end(); cView = null; const cv = $('#cmap'), g = await geo(id);
-  if (!cv?.isConnected) return; if (!g) { cv.closest('.map').hidden = true; return; }
-  cView = new View(cv, { max: 14, draw(x, v) { turf(x, v, g); const k = cards[0]; (k?.g || []).forEach((p, i) => { if (p) { const [a, b] = v.at(p[0], -p[1]); tag(x, String(i + 1), a, b); } }); scaleBar(x, v); } }); cView.fit(flip(g.box), 22);
+  cView?.end(); cView = null; const cv = $('#cmap'), g = await land(id);
+  if (!cv?.isConnected) return; const L = g && layer(id, g); if (!g || (g.bare && !L)) { cv.closest('.map').hidden = true; return; }
+  const by = () => { const b = $('#cph'); if (!b) return; const on = L && !L.dead; b.hidden = !on || g.bare; b.textContent = photo ? 'Drawn' : 'Photo'; b.style.fontSize = '13px'; $('#cby').textContent = on && photo ? L.src.by : '© OpenStreetMap contributors'; if (g.bare && !on) cv.closest('.map').hidden = true; };
+  cView = new View(cv, { max: 14, draw(x, v) { ground(x, v, g, L); by(); const k = cards[0]; (k?.g || []).forEach((p, i) => { if (p) { const [a, b] = v.at(p[0], -p[1]); tag(x, String(i + 1), a, b); } }); scaleBar(x, v); } }); cView.fit(g.bare ? [-650, -650, 650, 650] : flip(g.box), 22); by();
 }
 
 /* ---------- rounds ---------- */
@@ -315,20 +355,23 @@ function round(id) {
 let cur = null, H = 0, gpsWatch = null, pm = GPS ? 'shot' : 'score';
 try { pm = localStorage.getItem('golf-pm') || pm; } catch {}
 // The shot being planned: ball, target, lie, club. Starts fresh on every hole and after every logged shot
-let K = {}; const fresh = (keep = {}) => K = { stand: null, target: null, tap: 'ball', lie: null, club: null, man: null, pn: false, adj: 0, manual: false, ...keep };
+let more = false; const pref = (k, v) => { try { localStorage.setItem(k, v ? 'on' : 'off'); } catch {} }, had = k => { try { return localStorage.getItem(k) !== 'off'; } catch { return true; } };
+let K = {}, arcs = had('golf-arcs'), photo = had('golf-photo'); const fresh = (keep = {}) => K = { stand: null, target: null, tap: 'ball', lie: null, club: null, man: null, pn: false, adj: 0, manual: false, ...keep };
 const R = () => cur && S.docs['r_' + cur];
 function play() {
   const el = $('#v-play'); let r = R(); if (!r) { r = live()[0]; cur = r?.id || null; H = r ? Math.min(Math.max(0, r.idx.findIndex((_, k) => !r.players[0].s[k])), r.idx.length - 1) : 0; }
   if (!r) {
-    hView?.end(); hView = null; const seen = [...new Map(done().map(x => [x.course.id, x.course])).keys()].map(i => byId[i]).filter(Boolean).slice(0, 5), w = [...wish].map(i => byId[i]).filter(c => c && !seen.includes(c)).slice(0, 5);
+    el.classList.remove('full'); hView?.end(); hView = null; const seen = [...new Map(done().map(x => [x.course.id, x.course])).keys()].map(i => byId[i]).filter(Boolean).slice(0, 5), w = [...wish].map(i => byId[i]).filter(c => c && !seen.includes(c)).slice(0, 5);
     el.innerHTML = `<div class="pad"><div class="empty"><h1>Where are you playing?</h1><p>Pick a course, choose Start a round, and score each hole as you go. Scores save after every tap.</p><a class="btn go" href="#courses">Find a course</a></div>${me.near.length ? `<div class="f"><h2>Near you</h2><ul class="list">${me.near.slice(0, 3).map(n => row(n.c, true)).join('')}</ul></div>` : ''}${seen.length ? `<div class="f"><h2>Played before</h2><ul class="list">${seen.map(c => row(c)).join('')}</ul></div>` : ''}${w.length ? `<div class="f"><h2>Want to play</h2><ul class="list">${w.map(c => row(c)).join('')}</ul></div>` : ''}</div>`; return;
   }
   const par = Golf.parOf(r), p = r.players[0], pr = par[H], ci = r.idx[H], g = p.s[H], n = r.idx.length, t = Golf.tally(r, p), sh = Golf.shotsFor(r, p.dh)[H];
   const lo = Math.max(1, pr - 2), nm = d => ({ '-3': 'Albatross', '-2': 'Eagle', '-1': 'Birdie', 0: 'Par', 1: 'Bogey', 2: 'Double', 3: 'Triple' }[d] || '+' + d), opts = Array.from({ length: 6 }, (_, i) => lo + i), big = g > lo + 5;
   const m = r.card.m?.[ci], oldMap = $('#hmapbox'), logged = SG.usable(p.sh?.[H], g);
-  el.innerHTML = `<div class="holes" role="group" aria-label="Holes">${r.idx.map((_, k) => `<button data-a="hole" data-v="${k}" ${k === H ? 'aria-current="true"' : ''} aria-label="Hole ${label(r, k)}${p.s[k] ? ', scored ' + (p.s[k] < 0 ? 'pick up' : p.s[k]) : ''}">${label(r, k)}<b>${p.s[k] < 0 ? 'P' : p.s[k] || '·'}</b></button>`).join('')}</div>
+  const full = pm === 'shot' && mapped(r.course.id); el.classList.toggle('full', full);
+  el.innerHTML = `<div class="mini"><b class="num">${label(r, H)}</b><span>Par ${pr}${m ? ` · ${m} m` : ''}<br>Index ${r.card.si[ci]}${sh > 0 ? `, ${sh} ${sh === 1 ? 'shot' : 'shots'}` : ''}</span><div class="seg" role="group" aria-label="View"><button data-a="pm" data-v="score" aria-pressed="false">Score</button><button data-a="pm" data-v="shot" aria-pressed="true">Map</button></div></div>
+  <div class="holes" role="group" aria-label="Holes">${r.idx.map((_, k) => `<button data-a="hole" data-v="${k}" ${k === H ? 'aria-current="true"' : ''} aria-label="Hole ${label(r, k)}${p.s[k] ? ', scored ' + (p.s[k] < 0 ? 'pick up' : p.s[k]) : ''}">${label(r, k)}<b>${p.s[k] < 0 ? 'P' : p.s[k] || '·'}</b></button>`).join('')}</div>
   <div class="pad" style="padding-bottom:24px;gap:16px"><div class="sign ${pm}"><b class="num">${label(r, H)}</b><div class="f"><div class="row"><button data-a="par" aria-label="Par ${pr}, tap to change">Par ${pr}</button><button data-a="si" aria-label="Stroke index ${r.card.si[ci]}, tap to change">Index ${r.card.si[ci]}</button></div><p class="sm dim">${esc(r.course.name)}${m ? ` · ${m} m` : ''}${sh ? ` · ${sh > 0 ? `you get ${sh} ${sh === 1 ? 'shot' : 'shots'}` : `you give ${-sh}`}` : ''}</p></div></div>
-   <div class="seg pmode" role="group" aria-label="View"><button data-a="pm" data-v="score" aria-pressed="${pm === 'score'}">Score</button><button data-a="pm" data-v="shot" aria-pressed="${pm === 'shot'}">Map and clubs</button></div>
+   <div class="seg pmode" role="group" aria-label="View"><button data-a="pm" data-v="score" aria-pressed="${pm === 'score'}">Score</button><button data-a="pm" data-v="shot" aria-pressed="${pm === 'shot'}">Map</button></div>
    <div class="duo" data-m="${pm}"><div class="f scorecol" style="gap:16px">
    <div class="pick num" role="group" aria-label="Your score">${opts.map(v => `<button data-a="score" data-v="${v}" aria-pressed="${g === v}"><b>${v}</b>${nm(v - pr)}</button>`).join('')}<button data-a="score" data-v="${big ? g + 1 : lo + 6}" aria-pressed="${big}"><b>${big ? g : lo + 6 + '+'}</b>${big ? 'tap for +1' : 'More'}</button><button data-a="score" data-v="-1" aria-pressed="${g === -1}"><b>P</b>Pick up</button></div>
    <div class="f ln"><span>Putts</span><div class="seg" role="group" aria-label="Putts">${[0, 1, 2, 3, 4].map(v => `<button data-a="putts" data-v="${v}" aria-pressed="${p.p?.[H] === v}">${v === 4 ? '4+' : v}</button>`).join('')}</div></div>
@@ -336,92 +379,171 @@ function play() {
    ${pr > 3 ? `<div class="f ln"><span>Tee shot</span><div class="seg" role="group" aria-label="Tee shot">${[[1, 'Left'], [2, 'Fairway'], [3, 'Right']].map(([v, l]) => `<button data-a="fw" data-v="${v}" aria-pressed="${p.f?.[H] === v}">${l}</button>`).join('')}</div></div>` : ''}
    <div class="two"><div class="f"><span>Bunker</span><button data-a="bunk" class="segb" aria-pressed="${!!p.b?.[H]}">${p.b?.[H] ? 'In a bunker' : 'None'}</button></div><div class="f"><span>Penalty shots</span><div class="step"><button data-a="pen" data-v="-1" aria-label="Fewer penalties">−</button><b class="num">${p.x?.[H] || 0}</b><button data-a="pen" data-v="1" aria-label="More penalties">+</button></div></div></div>
    ${r.players.slice(1).map((q, i) => { const s = q.s[H]; return `<div class="row nw"><span class="grow"><b>${esc(q.name)}</b><br><span class="sm dim num">${tline(r, q)}</span></span><div class="step"><button data-a="mate" data-i="${i + 1}" data-v="-1" aria-label="Lower ${esc(q.name)}’s score">−</button><b class="num">${s < 0 ? 'P' : s || '–'}</b><button data-a="mate" data-i="${i + 1}" data-v="1" aria-label="Raise ${esc(q.name)}’s score">+</button></div></div>`; }).join('')}
-  </div><div class="f cadcol" style="gap:12px"><div id="hmapslot"></div><div id="cad" class="f" style="gap:12px"></div></div></div>
+  </div><div class="cadcol"><div id="hmapslot"></div><div id="cad"></div></div></div>
   <details><summary style="cursor:pointer;font-weight:600;min-height:44px;align-content:center">Full scorecard</summary>${table(r)}${gamesHtml(r)}</details>
   <div class="row"><button data-a="finish">Finish and save round</button><button class="bad" data-a="del" data-id="${esc(r.id)}">Discard round</button></div></div>
   <div class="tot num"><div><b>${t.gross || 0}</b>gross</div><div><b>${sg(t.to)}</b>to par</div>${p.dh != null ? `<div><b>${t.pts}</b>points</div>` : ''}<span class="grow"></span><button data-a="hole" data-v="${H - 1}" aria-label="Previous hole" ${H ? '' : 'disabled'}>‹</button>${H < n - 1 ? `<button class="go" data-a="hole" data-v="${H + 1}">Next hole</button>` : '<button class="go" data-a="finish">Finish</button>'}</div>`;
   if (oldMap && oldMap.dataset.k === r.id + ':' + H) { $('#hmapslot').replaceWith(oldMap); hView?.draw(); cad(); } else holeMap(r);
 }
 const tline = (r, q) => { const t = Golf.tally(r, q); return t.thru ? `${t.gross} (${sg(t.to)})${q.dh != null ? `, ${t.pts} points` : ''}` : q.dh != null ? 'Daily Handicap ' + q.dh : 'Not started'; };
+const along = (line, from, m) => { // the point m metres on from the ball, following the hole
+  let best = 0, bd = 1e9; line.forEach((p, i) => { if (i && D(from, line[i]) + D(line[i], line.at(-1)) < bd) { bd = D(from, line[i]) + D(line[i], line.at(-1)); best = i; } });
+  const ps = [from, ...line.slice(Math.max(1, best))]; for (let i = 1; i < ps.length; i++) { const s = D(ps[i - 1], ps[i]); if (m <= s || i === ps.length - 1) { const t = Math.min(1, m / (s || 1)); return [ps[i - 1][0] + (ps[i][0] - ps[i - 1][0]) * t, ps[i - 1][1] + (ps[i][1] - ps[i - 1][1]) * t]; } m -= s; }
+};
+// Bunkers and water that matter from here: near the line you are playing, with the metres to reach and to clear each one
+function hazards(g, ball, green, via) {
+  const path = via ? [ball, via, green] : [ball, green], full = D(ball, green), o = [];
+  for (const l of 'bw') for (const p of g[l]) {
+    const ds = p.map(q => D(ball, q)), near = Math.min(...ds), far = Math.max(...ds); if (near < 25 || near > full + 12) continue;
+    const off = Math.min(...p.concat([centre(p)]).map(q => Math.min(...path.slice(1).map((e, i) => Caddie.toPoly(q, [path[i], e]))))); if (off > (l === 'w' ? 30 : 26)) continue;
+    o.push({ l, near: Math.round(near), far: Math.round(Math.min(far, 999)), at: p[ds.indexOf(far)], mid: centre(p), off });
+  }
+  return o.sort((a, b) => a.off - b.off).slice(0, 7);
+}
+const pill = (g, t, x, y, bg, fg, s = 13) => { g.font = `800 ${s}px Overpass,sans-serif`; const w = g.measureText(t).width + s * .9, h = s * 1.55; g.fillStyle = bg; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, h / 2); g.fill(); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y + 1); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; return [x - w / 2, y - h / 2, x + w / 2, y + h / 2]; };
+const phone = () => matchMedia('(max-width:759px)').matches;
+// Turn the hole so the green is at the top, leaving room for the numbers on the left and the buttons on the right
+function frame() {
+  if (!hView) return; const t = K.green, b = K.stand || K.tee, f = p => [p[0], -p[1]];
+  if (!t) { // choosing a green: the ones closest to you, or all of them
+    const m = K.g.mid, q = b ? [...around(b, 200), ...[...m].sort((u, v) => D(b, u) - D(b, v)).slice(0, 4)] : m.length ? m.flatMap(c => around(c, 40)) : around([0, 0], 600);
+    hView.look(q.map(f), 0, [24, 24, 64, 24]); return;
+  }
+  const from = K.tee || b, a = from && D(from, t.c) > 15 ? -Math.PI / 2 - Math.atan2(-(t.c[1] - from[1]), t.c[0] - from[0]) : 0;
+  if (K.zg) return hView.look([...t.p, ...around(t.c, 14)].map(f), a, [40, 70, 50, 70]);
+  if (!b) return hView.look(around(t.c, 330).map(f), 0, [20, 20, 20, 20]);
+  // Early in the hole show all of it. After that, only what is left to play
+  const s = K.stand && K.tee && D(K.stand, t.c) < D(K.tee, t.c) * .72 ? [K.stand] : [b, ...(K.line || []), ...(K.stand ? [K.stand] : [])];
+  hView.look([...s, ...t.p].map(f), a, [46, 62, 44, 62]); K.near = b;
+}
+function setTee(w) { const rr = R(), ci = rr.idx[H]; rr.card.t ||= []; rr.card.t[ci] = w.map(Math.round); for (let j = 0; j < rr.card.t.length; j++) rr.card.t[j] ??= null; saveRound(rr); linkCard(rr); K.tee = rr.card.t[ci]; }
+const ICON = { gzoom: '<circle cx="12" cy="13" r="7"/><path d="M12 13V4l5 2-5 2"/>', arcs: '<path d="M4 9c5-4 11-4 16 0M6 14c4-3 8-3 12 0M9 19c2-1.500 4-1.500 6 0"/>', photo: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/>', ball: '<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>' };
 async function holeMap(r) {
-  hView?.end(); hView = null; fresh(); const key = r.id + ':' + H, ci = r.idx[H]; K.key = key; cad();
-  const g = await geo(r.course.id), slot = $('#hmapslot'); if (!slot || K.key !== key || R()?.id !== r.id) return;
-  if (!g?.g.length) return cad(); K.g = g;
+  hView?.end(); hView = null; fresh(); const key = r.id + ':' + H, ci = r.idx[H], id = r.course.id; K.key = key; cad();
+  const g = await land(id), slot = $('#hmapslot'); if (!slot || K.key !== key || R()?.id !== r.id) return;
+  const L = g && layer(id, g), none = !g || (!g.g.length && (!L || L.dead)); if (none) { if (mapped(id)) { noMap.add(id); return play(); } return cad(); }
+  if (!mapped(id)) { noMap.delete(id); if (mapped(id) && pm === 'shot') return play(); }
+  const mk = mapCard(g, r); if (!r.card.g?.[ci] && mk?.g[ci]) setGreen(r, ci, mk.g[ci]);
+  K.g = g; K.lay = L; K.line = mapLine(g, r, ci); K.green = greenOf(g, r, ci); K.tee = K.line?.[0].map(Math.round) || r.card.t?.[ci] || null; K.stand = !(r.players[0].sh?.[H] || []).length && K.tee || null;
+  K.tap = !K.green ? 'green' : K.stand ? 'target' : 'ball';
   const b = document.createElement('div'); b.id = 'hmapbox'; b.dataset.k = key; b.className = 'frame';
-  b.innerHTML = '<div class="map holemap"><canvas aria-label="Hole map. Tap to place your ball, a target or the green."></canvas><div class="zoom"><button data-a="hzin" aria-label="Zoom in">+</button><button data-a="hzout" aria-label="Zoom out">−</button></div></div>'; slot.replaceWith(b);
-  const line = mapLine(g, r, ci); K.green = greenOf(g, r, ci); if (!K.green) K.tap = 'green';
+  b.innerHTML = '<div class="map holemap"><canvas aria-label="Hole map. Tap to aim, or to place your ball or the green."></canvas><div class="yds num" id="yds"></div><div class="tools" id="tools"></div><p class="hint" id="hint" role="status"></p><p class="by" id="hby"></p></div>'; slot.replaceWith(b);
   const dot = (x, q, c, n) => { x.fillStyle = c; x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.arc(...q, n, 0, 7); x.fill(); x.stroke(); };
   hView = new View($('canvas', b), {
-    max: 14, draw(x, v) {
-      turf(x, v, g); const t = K.green, at = p => v.at(p[0], -p[1]), path = (ps, c, w, d = []) => { x.setLineDash(d); x.strokeStyle = c; x.lineWidth = w; x.beginPath(); ps.forEach((p, i) => i ? x.lineTo(...at(p)) : x.moveTo(...at(p))); x.stroke(); x.setLineDash([]); };
-      if (line) path(line, '#fff', 2, [6, 6]);
-      const old = (R()?.players[0].sh?.[H] || []).filter(q => q.x != null).map(q => [q.x, q.y]); if (old.length) { path(K.stand ? old.concat([K.stand]) : old, '#ffffffcc', 2, [3, 5]); old.forEach(q => dot(x, at(q), '#0e2a30', 5)); }
-      if (K.tap === 'green') for (const m of g.mid) { x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(...at(m), Math.max(7, 16 * v.k), 0, 7); x.stroke(); }
-      const aim = K.target || K.aim; if (K.stand && t) path(aim ? [K.stand, aim, t.c] : [K.stand, t.c], '#ffd60a', 3);
-      if (aim) { x.strokeStyle = '#0e2a30'; x.lineWidth = 6; x.beginPath(); x.arc(...at(aim), 10, 0, 7); x.stroke(); x.strokeStyle = '#ffd60a'; x.lineWidth = 3; x.stroke(); if (K.stand) tag(x, Math.round(D(K.stand, aim)) + ' m', at(aim)[0], at(aim)[1] - 26); }
-      if (K.stand) dot(x, at(K.stand), '#0a7482', 8); if (t) flagAt(x, ...at(t.c), 12); scaleBar(x, v);
+    max: 40, fixed: true, draw(x, v) {
+      const wasLit = K.lit; ground(x, v, g, L); K.lit = lit(L); if (L?.dead && g.bare) { noMap.add(id); return setTimeout(play); } if (wasLit !== undefined && wasLit !== K.lit) setTimeout(cad);
+      const t = K.green, at = p => v.at(p[0], -p[1]), sh = (R()?.players[0].sh?.[H] || []).filter(q => q.x != null).map(q => [q.x, q.y]), used = [];
+      const path = (ps, c, w, d = []) => { x.setLineDash(d); x.strokeStyle = c; x.lineWidth = w; x.lineJoin = 'round'; x.beginPath(); ps.forEach((p, i) => i ? x.lineTo(...at(p)) : x.moveTo(...at(p))); x.stroke(); x.setLineDash([]); };
+      if (t?.p.length > 2) { path([...t.p, t.p[0]], '#fff', K.lit ? 2 : 1.5); }
+      if (K.tap === 'green') for (const m of g.mid) { x.strokeStyle = '#fff'; x.lineWidth = 2.5; x.beginPath(); x.arc(...at(m), Math.max(12, 17 * v.k), 0, 7); x.stroke(); }
+      if (sh.length) { path(K.stand ? sh.concat([K.stand]) : sh, '#ffffffcc', 2, [3, 5]); sh.forEach(q => dot(x, at(q), '#0e2a30', 5)); }
+      const aim = K.target || K.aim, s = K.stand;
+      if (s && t) {
+        const [sx, sy] = at(s), [tx, ty] = at(aim || t.c), full = D(s, t.c), a0 = Math.atan2(ty - sy, tx - sx);
+        if (arcs && !K.zg && full > 60) for (let m = 50; m < full + 20 && m <= 350; m += 50) {
+          const q = m * v.k, w = Math.min(.62, 62 / m); x.lineWidth = 3.5; x.strokeStyle = '#0e2a3066'; x.beginPath(); x.arc(sx, sy, q, a0 - w, a0 + w); x.stroke(); x.lineWidth = 1.5; x.strokeStyle = '#ffffffd9'; x.stroke();
+          const lx = sx + q * Math.cos(a0 + w), ly = sy + q * Math.sin(a0 + w); x.font = '600 13px Overpass,sans-serif'; x.lineWidth = 3.5; x.strokeStyle = '#0e2a30b3'; x.strokeText(m, lx + 4, ly + 5); x.fillStyle = '#fff'; x.fillText(m, lx + 4, ly + 5);
+        }
+        path(aim ? [s, aim, t.c] : [s, t.c], '#0e2a3080', 5); path(aim ? [s, aim, t.c] : [s, t.c], '#fff', 2.5);
+        const free = r => !used.some(u => u[0] < r[2] && u[2] > r[0] && u[1] < r[3] && u[3] > r[1]);
+        if (aim) {
+          const [ax, ay] = at(aim), [gx, gy] = at(t.c); x.lineWidth = 6; x.strokeStyle = '#0e2a3080'; x.beginPath(); x.arc(ax, ay, 17, 0, 7); x.stroke(); x.lineWidth = 3; x.strokeStyle = '#ffd60a'; x.stroke(); x.fillStyle = '#ffd60a'; x.beginPath(); x.arc(ax, ay, 3, 0, 7); x.fill();
+          const lb = (a, b, m) => { const n = Math.hypot(b[0] - a[0], b[1] - a[1]); if (n > 54) used.push(pill(x, m, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, '#ffd60a', '#0e2a30', 17)); };
+          lb([sx, sy], [ax, ay], Math.round(D(s, aim)) + ''); lb([ax, ay], [gx, gy], Math.round(D(aim, t.c)) + ''); used.push([ax - 20, ay - 20, ax + 20, ay + 20]);
+        }
+        for (const h of hazards(g, s, t.c, aim)) {
+          if (h.near > 290 && !K.zg) continue; // out of reach from here
+          const [hx, hy] = at(h.at), r = [hx - 18, hy - 11, hx + 18, hy + 11]; if (hx < 20 || hy < 12 || hx > v.w - 20 || hy > v.h - 26 || (hx < 112 && hy < 172) || (hx > v.w - 80 && hy < 236) || !free(r)) continue; used.push(r); pill(x, h.far + '', hx, hy, h.l === 'w' ? '#0a4f74e6' : '#4a3a16e6', '#fff');
+        }
+      }
+      if (s) dot(x, at(s), '#0a7482', 8); if (t) flagAt(x, ...at(t.c), 12);
+    },
+    // Pick up the aiming ring, or the ball when it is not following your location
+    grab(q, v) {
+      const on = (p, r) => p && D(v.at(p[0], -p[1]), q) < r, aim = K.target || K.aim, set = f => { let w8 = 0; return b => { const [x, y] = v.inv(...b); f([Math.round(x), Math.round(-y)]); v.draw(); w8 ||= requestAnimationFrame(() => { w8 = 0; cad(); }); }; };
+      if (K.tap === 'green' || !K.green) return null; if (K.stand && on(aim, 30)) return set(w => K.target = w); if (on(K.stand, 24) && !(K.gps && !K.manual)) return set(w => { K.stand = w; K.lie = null; });
+      return null;
     },
     tap(q, v) {
       const [x, y] = v.inv(...q), w = [Math.round(x), Math.round(-y)];
       if (K.tap === 'green') {
-        const i = nearest(g, w, Math.max(90, 24 / v.k)); if (i < 0) return toast('Tap one of the circled greens'); const rr = R(), pt = g.mid[i].map(Math.round); rr.card.g ||= []; rr.card.g[ci] = pt; for (let j = 0; j < rr.card.g.length; j++) rr.card.g[j] ??= null;
-        saveRound(rr); linkCard(rr); K.green = greenOf(g, rr, ci); K.tap = 'ball'; if (!line && !focusHole()) { v.fit(flip(box(around(pt, 380))), 20, false); v.touch(); }
-      } else if (K.tap === 'target') K.target = w; else { K.stand = w; K.manual = true; K.lie = null; K.target = null; }
+        const i = nearest(g, w, Math.max(45, 26 / v.k)), pt = i < 0 ? K.lit || g.bare ? w : null : g.mid[i].map(Math.round); if (!pt) return toast('Tap one of the circled greens'); const rr = R(); setGreen(rr, ci, pt);
+        K.green = greenOf(g, rr, ci); K.line = mapLine(g, rr, ci); K.tee = K.line?.[0].map(Math.round) || K.tee; if (K.gps && !K.manual) near(K.gps); K.stand ||= K.tee; K.tap = K.stand ? 'target' : 'ball'; if (K.stand) frame();
+      } else if (K.tap === 'ball' || !K.stand) {
+        K.stand = w; K.manual = true; K.lie = null; K.target = null; K.start = null; K.tap = 'target';
+        if (!K.tee && !(R().players[0].sh?.[H] || []).length) { setTee(w); frame(); }
+      } else K.target = K.green && (D(w, K.green.c) < 9 || inside(w, K.green.p)) ? null : w;
       cad(); v.draw();
     }
   });
-  col.flag || paints(); const t = K.green, pts = line ? line.concat(t ? t.p : []) : t ? around(t.c, 380) : null;
-  hView.fit(flip(g.box), 16); if (pts) { hView.fit(flip(box(pts)), 30, false); hView.touch(); }
-  if (line && !(r.players[0].sh?.[H] || []).length) K.stand = line[0].map(Math.round); if (GPS) locate(); cad();
+  col.flag || paints(); hView.fit(flip(g.box), 16); frame(); if (GPS) locate(); cad();
+  // Keep this course's photos on the phone, so they are there where the signal is not
+  if (L && !L.saved && photo && navigator.serviceWorker?.controller && !navigator.connection?.saveData) { L.saved = 1; const m = 60; const q = g.bare ? [-600, -600, 600, 600] : g.box; setTimeout(() => L.save([q[0] - m, q[1] - m, q[2] + m, q[3] + m]).then(ok => { if (!ok) L.saved = 0; }), 3000); }
 }
 const around = (c, r) => [[c[0] - r, c[1] - r], [c[0] + r, c[1] + r]];
 const nearest = (g, w, tol = 90) => { let b = -1, d = tol; g.g.forEach((p, i) => { const v = inside(w, p) ? 0 : D(w, g.mid[i]); if (v < d) { d = v; b = i; } }); return b; };
-const greenOf = (g, r, ci) => { const c = r.card.g?.[ci]; if (!c) return null; const i = nearest(g, c); return i < 0 ? { c, p: [c] } : { c: g.mid[i], p: g.g[i] }; };
-const mapLine = (g, r, ci) => { const k = g.k.find(k => k.l && k.p.length === r.card.par.length && k.g?.[ci] && r.card.g?.[ci] && D(k.g[ci], r.card.g[ci]) < 60); return k?.l[ci] || null; };
-// Zoom to the ball and the green once both are known
-const focusHole = () => { const t = K.green, b = K.stand; if (!t || !b || !hView || D(b, t.c) > 700) return false; hView.fit(flip(box([b, ...t.p])), 48, false); hView.touch(); K.near = b; return true; };
+const greenOf = (g, r, ci) => { const c = r.card.g?.[ci]; if (!c) return null; const i = nearest(g, c, 45); return i < 0 ? { c, p: [c] } : { c: g.mid[i], p: g.g[i] }; };
+// The mapped course this card is for: the only one with that many holes, or the one whose greens you have been using
+const mapCard = (g, r) => { const same = g.k.filter(k => k.l && k.p.length === r.card.par.length), hit = k => (r.card.g || []).filter((c, j) => c && k.g[j] && D(c, k.g[j]) < 60).length; return same.length < 2 ? same[0] : same.filter(hit).sort((a, b) => hit(b) - hit(a))[0]; };
+const mapLine = (g, r, ci) => { const k = mapCard(g, r), l = k?.l[ci], c = r.card.g?.[ci]; return l?.length > 1 && c && D(k.g[ci], c) < 60 ? l : null; };
+const setGreen = (rr, ci, pt) => { rr.card.g ||= []; rr.card.g[ci] = pt; for (let j = 0; j < rr.card.g.length; j++) rr.card.g[j] ??= null; saveRound(rr); linkCard(rr); };
+// Use a location only when it is somewhere near this hole, so the tee view stays put while you are at home
+const near = w => { const t = K.green?.c; if (t && D(w, t) > 900) return false; K.stand = w; return true; };
+let stay = '';
 function locate() {
   if (gpsWatch != null) navigator.geolocation.clearWatch(gpsWatch);
   gpsWatch = navigator.geolocation.watchPosition(p => {
-    const g = K.g; if (!g) return; const { latitude: a, longitude: o } = p.coords, w = [Math.round((o - g.c[1]) * 111320 * Math.cos(g.c[0] * Math.PI / 180)), Math.round((a - g.c[0]) * 110600)];
-    if (D(w, [(g.box[0] + g.box[2]) / 2, (g.box[1] + g.box[3]) / 2]) > 6000) return; K.gps = w; if (K.manual) return; K.stand = w; if (!K.near || D(K.near, w) > 60) focusHole(); cad(); hView?.draw();
+    const g = K.g, r = R(); if (!g || !r) return; const { latitude: a, longitude: o } = p.coords, w = [Math.round((o - g.c[1]) * 111320 * Math.cos(g.c[0] * Math.PI / 180)), Math.round((a - g.c[0]) * 110600)];
+    if (D(w, [(g.box[0] + g.box[2]) / 2, (g.box[1] + g.box[3]) / 2]) > 6000) return; K.gps = w; if (K.manual) return cad();
+    // Walked to the next tee with this hole played: move on, once
+    const nx = r.idx[H + 1], nt = nx != null && K.green && (mapCard(g, r)?.l[nx]?.[0] || r.card.t?.[nx]), me0 = r.players[0];
+    if (nt && me0.s[H] && stay !== K.key && D(w, nt) < 28 && D(w, nt) < D(w, K.green.c)) { const was = H, k = K.key; H++; play(); return toast(`On to hole ${label(r, H)}`, () => { stay = k; H = was; play(); }); }
+    const first = !K.stand || !K.near || D(K.near, w) > 60; if (!near(w)) return cad(); if (K.tap === 'ball') K.tap = 'target'; if (first) frame(); cad();
   }, () => {}, { enableHighAccuracy: true, maximumAge: 3000 });
 }
 const LIE = [['tee', 'Tee'], ['fairway', 'Fairway'], ['rough', 'Rough'], ['sand', 'Bunker'], ['recovery', 'Trees'], ['green', 'Green']], lieName = l => LIE.find(x => x[0] === l)?.[1].toLowerCase() || l;
 const bag = () => S.docs.bag?.clubs || Caddie.SET.map(([n], i) => ({ id: 'c' + i, n, d: 0 })), clubName = id => bag().find(c => c.id === id)?.n || '';
-const lieAt = (g, w) => { const on = l => g[l].some(p => inside(w, p)); return on('g') ? 'green' : on('b') ? 'sand' : on('t') ? 'tee' : on('f') ? 'fairway' : 'rough'; };
+const lieAt = (g, w) => { const on = l => g[l].some(p => inside(w, p)); return on('g') ? 'green' : on('b') ? 'sand' : on('t') ? 'tee' : on('f') ? 'fairway' : g.f.length ? 'rough' : null; }; // no fairways drawn: can't tell
 // Everything the shot panel needs, worked out from the ball, the green and the bag
 function plan() {
   const r = R(), p = r.players[0], ci = r.idx[H], par = r.card.par[ci], sh = p.sh?.[H] || [], t = K.green, onMap = K.stand && t;
   // Until a shot is logged the ball is on the tee, unless the map says otherwise or it has clearly moved on
-  if (K.stand) K.start ||= K.stand; const on = K.stand && K.g ? lieAt(K.g, K.stand) : null, moved = K.stand && D(K.start, K.stand) > 60;
-  const lie = K.lie || (!sh.length && (!on || (!moved && ['rough', 'tee'].includes(on))) ? 'tee' : on === 'tee' ? 'fairway' : on || 'fairway'), d = onMap ? D(K.stand, t.c) : K.man ?? (sh.length ? null : r.card.m?.[ci] || null), clubs = bag().filter(c => c.d > 0);
+  if (K.stand) K.start ||= K.stand; const on = K.stand && K.g ? t && t.p.length < 3 && D(K.stand, t.c) < 12 ? 'green' : lieAt(K.g, K.stand) : null, moved = K.stand && D(K.start, K.stand) > 60;
+  const lie = K.lie || (!sh.length && !moved && (!on || ['rough', 'tee'].includes(on)) ? 'tee' : on === 'tee' ? 'fairway' : on || 'fairway'), d = onMap ? D(K.stand, t.c) : K.man ?? (sh.length ? null : r.card.m?.[ci] || null), clubs = bag().filter(c => c.d > 0);
   const o = { r, p, par, sh, t, lie, d, clubs, holed: SG.usable(sh, p.s[H]) };
   if (onMap && par > 3 && lie !== 'green' && d > 150) { o.fw = Caddie.fairways(K.stand, t.c, K.g.f); o.span = Caddie.span(K.stand, t.c, o.fw); }
   const td = K.target && K.stand ? D(K.stand, K.target) : null; o.td = td;
   if (lie !== 'green' && (td || d)) o.sug = Caddie.suggest({ d: td || d, lie, clubs, adj: K.adj, ball: K.stand, green: t?.c, fw: o.fw || [], target: !!td });
   const mid = o.sug?.land || (o.span && !o.sug ? Caddie.landing(K.stand, t.c, Math.min((o.span.from + o.span.to) / 2, 230), o.fw) : null);
-  K.aim = !td && mid && (!o.sug || o.sug.land) ? mid.p : null; o.mid = o.span && Math.round((o.span.from + o.span.to) / 2); return o;
+  K.aim = !td && mid && (!o.sug || o.sug.land) ? mid.p : !td && onMap && d > 230 ? along(K.line && !sh.length ? K.line : [K.stand, t.c], K.stand, o.sug?.club.e || 200) : null; o.mid = o.span && Math.round((o.span.from + o.span.to) / 2); return o;
 }
 const cells = a => `<div class="dist num">${a.map(([v, n]) => `<div><b>${v}</b><span>${n}</span></div>`).join('')}</div>`;
 function cad() {
   const el = $('#cad'); if (!R() || !el || (document.activeElement?.id === 'cad-d' && el.contains(document.activeElement))) return;
-  const o = plan(), { lie, d, sug, t } = o, map = !!K.g, need = map && !t, M = v => Math.round(v), shot = (q, i) => `<li><div class="item" style="min-height:44px;padding:4px 2px"><span class="grow">${i + 1}. ${q.l === 'green' ? `Putt from ${q.d} m` : `${esc(clubName(q.c) || 'Shot')} from the ${lieName(q.l)}, ${q.d} m to go`}${q.pn ? ', penalty' : ''}</span><button data-a="unshot" data-v="${i}" aria-label="Remove shot ${i + 1}">×</button></div></li>`;
+  const o = plan(), { lie, d, sug, t } = o, map = !!K.g, M = v => Math.round(v), shot = (q, i) => `<li><div class="item" style="min-height:44px;padding:4px 2px"><span class="grow">${i + 1}. ${q.l === 'green' ? `Putt from ${q.d} m` : `${esc(clubName(q.c) || 'Shot')} from the ${lieName(q.l)}, ${q.d} m to go`}${q.pn ? ', penalty' : ''}</span><button data-a="unshot" data-v="${i}" aria-label="Remove shot ${i + 1}">×</button></div></li>`;
   let why = ''; if (sug) {
     const c = sug.club, w = M(sug.want), from = lie === 'fairway' || lie === 'tee' ? '' : ` from the ${lieName(lie)}`;
     why = sug.part ? `About a ${sug.part}% swing. A full one goes ${c.e} m${from} and you need ${w} m.` : sug.land ? `Goes ${c.e} m, to where the fairway is about ${M(sug.land.w)} m wide. That leaves ${sug.left} m.${sug.skip ? ` ${esc(sug.skip.n)} would land where it is tighter.` : ''}` : sug.lay ? `Your longest${from} at ${c.e} m. That leaves about ${sug.left} m.` : `Goes ${c.e} m${from} and you need ${w} m.${sug.alt ? ` The next choice is ${esc(sug.alt.n)}, ${sug.alt.e} m.` : ''}`;
   }
-  const edge = t && K.stand ? t.p.map(p => D(p, K.stand)) : null;
-  el.innerHTML = `${edge && lie !== 'green' ? cells([[M(Math.min(...edge)), 'Front of green'], [M(d), 'Middle'], [M(Math.max(...edge)), 'Back']]) : ''}
-  ${o.td ? cells([[M(o.td), 'To your target'], [M(D(K.target, t.c)), 'Target to green']]).replace('class="dist', 'style="grid-template-columns:1fr 1fr" class="dist') : o.span?.from ? cells([[o.span.from, 'Start of fairway'], [o.mid, 'Middle of fairway'], [o.span.to, 'End of fairway']]) : o.span ? cells([[o.span.to, 'To the end of this fairway']]).replace('class="dist', 'style="grid-template-columns:1fr" class="dist') : ''}
-  ${o.holed ? '' : lie === 'green' ? '' : sug ? `<div class="sug"><b>${esc(sug.club.n)}</b><p>${why}</p></div>` : !o.clubs.length && (d || !map) ? '<p class="note"><a href="#bag">Add your club distances</a> to get a suggestion for every shot.</p>' : ''}
-  ${map ? `<p class="sm dim">${need || K.tap === 'green' ? `Tap the green for hole ${label(o.r, H)} on the map. Greens are circled, and your choice is remembered for next time.` : !K.stand ? 'Tap your ball on the map to see distances and a club.' : K.tap === 'target' ? 'Tap where you want the ball to finish.' : GPS && !K.manual && K.gps ? 'Following your location. Tap the map to measure from somewhere else.' : 'Tap again to move your ball, or set a target.'}</p>
-  ${t ? `<div class="f"><span>Tapping the map sets</span><div class="seg" role="group" aria-label="Tapping the map sets">${[['ball', 'Ball'], ['target', 'Target'], ['green', 'Green']].map(([v, n]) => `<button data-a="tap" data-v="${v}" aria-pressed="${K.tap === v}">${n}</button>`).join('')}</div></div>` : ''}${K.manual && K.gps ? '<div><button data-a="regps">Use my location</button></div>' : ''}` : ''}
+  // Numbers and buttons that sit on the map
+  const y = $('#yds'), edge = t?.p.length > 2 && K.stand ? t.p.map(p => D(p, K.stand)) : null;
+  if (y) {
+    y.hidden = !(t && K.stand); y.innerHTML = y.hidden ? '' : `${edge ? `<span>Back<b>${M(Math.max(...edge))}</b></span>` : ''}<span class="mid">${edge ? 'Middle' : 'To green'}<b>${M(D(K.stand, t.c))}</b></span>${edge ? `<span>Front<b>${M(Math.min(...edge))}</b></span>` : ''}${o.span && o.mid ? `<span class="fw">Mid fairway<b>${o.mid}</b></span>` : ''}`;
+    const T = (a, n, on, x = '') => `<button data-a="${a}" ${x} aria-pressed="${!!on}"><svg viewBox="0 0 24 24">${ICON[x ? 'ball' : a]}</svg>${n}</button>`;
+    $('#tools').innerHTML = `${t ? T('gzoom', K.zg ? 'Hole' : 'Green', K.zg) : ''}${t && K.stand ? T('arcs', 'Arcs', arcs) : ''}${K.lay && !K.lay.dead && !K.g.bare ? T('photo', photo ? 'Drawn' : 'Photo') : ''}${t && K.stand ? T('tap', 'Ball', K.tap === 'ball', 'data-v="ball"') : ''}${K.manual && K.gps ? T('regps', 'GPS', false, ' ') : ''}<button class="zb" data-a="hzin" aria-label="Zoom in">+</button><button class="zb" data-a="hzout" aria-label="Zoom out">−</button>`;
+    const h = K.tap === 'green' ? K.g.g.length ? `Tap the green for hole ${label(o.r, H)}` : `Drag to hole ${label(o.r, H)} and tap its green` : !K.stand && !t ? '' : K.tap === 'ball' || !K.stand ? (K.stand || o.sh.length ? 'Tap where your ball is' : 'Now tap the tee you’re playing from') : ''; $('#hint').textContent = h; $('#hint').hidden = !h; $('#hby').textContent = lit(K.lay) ? K.lay.src.by : '© OpenStreetMap contributors';
+  }
+  const full = map && mapped(o.r.course.id), open = !full || !phone() || more || lie === 'green', from = LIE.find(l => l[0] === lie)[1];
+  const say = o.holed ? '<b>Hole finished</b><p>Your score is filled in. Go to the next hole when you’re ready.</p>' : map && !t ? '<b>Find the green</b><p>Tap it on the map. The app remembers it for next time.</p>' : lie === 'green' ? '<b>Putting</b><p>Tap the length of each putt you hit.</p>' : sug ? `<b>${esc(sug.club.n)}</b><p>${why}</p>` : !o.clubs.length && (d || !map) ? '<b>Which club?</b><p><a href="#bag">Add your club distances</a> and the app will suggest one for every shot.</p>' : map ? `<b>Place your ball</b><p>Tap the map to see distances${o.clubs.length ? ' and a club' : ''}.</p>` : '<b>How far?</b><p>Enter the distance to the hole below.</p>';
+  const fw = !o.td && o.span ? o.span.from ? `Fairway from ${o.span.from} to ${o.span.to} m, middle at ${o.mid} m.` : `This fairway ends in ${o.span.to} m.` : '';
+  el.innerHTML = `<div class="now"><div class="say">${say}${o.td && lie !== 'green' ? `<button class="lnk" data-a="notarget">Clear target</button>` : ''}</div>${o.holed ? '' : `<div class="act">${lie === 'green' ? '' : `<button class="go" data-a="log" ${d ? '' : 'disabled'}>Log shot</button>`}${o.sh.length ? `<button class="${lie === 'green' ? 'go' : ''}" data-a="holed">Holed out</button>` : ''}${full && lie !== 'green' ? `<button class="cm" data-a="cmore" aria-expanded="${more}">${from} ${more ? '▴' : '▾'}</button>` : ''}</div>`}</div>
+  ${!open ? '' : `<div class="det">${fw ? `<p class="sm dim">${fw}</p>` : ''}
   ${o.holed ? '' : `${lie !== 'green' && (!map || !t || !K.stand) ? `<label for="cad-d">Distance to the hole, metres<input id="cad-d" inputmode="numeric" value="${d ? M(d) : ''}" placeholder="e.g. 140"></label>` : ''}
+  ${lie === 'green' ? `<div class="pick num putts" role="group" aria-label="Putt length in metres">${[.5, 1, 1.5, 2, 3, 5, 9, 15].map(v => `<button data-a="putt" data-v="${v}"><b>${v}</b></button>`).join('')}</div>` : ''}
   <div class="f"><span>Your ball is on</span><div class="pick lies" role="group" aria-label="Lie">${LIE.map(([v, n]) => `<button data-a="lie" data-v="${v}" aria-pressed="${lie === v}">${n}</button>`).join('')}</div></div>
-  ${lie === 'green' ? `<div class="f"><span>Putt length, metres. Tap one for each putt you hit</span><div class="pick num" role="group" aria-label="Putt length in metres">${[.5, 1, 1.5, 2, 3, 5, 9, 15].map(v => `<button data-a="putt" data-v="${v}"><b>${v}</b></button>`).join('')}</div></div>` : `<div class="two"><div class="f"><span>Wind and slope</span><div class="step"><button data-a="adj" data-v="-5" aria-label="Plays 5 metres shorter">−</button><b class="num" style="min-width:52px">${K.adj ? sg(K.adj) + ' m' : '0'}</b><button data-a="adj" data-v="5" aria-label="Plays 5 metres longer">+</button></div></div><label for="cad-c">Club you hit<select id="cad-c"><option value="">Not recorded</option>${bag().map(c => `<option value="${esc(c.id)}" ${(K.club ?? sug?.club.id) === c.id ? 'selected' : ''}>${esc(c.n)}</option>`).join('')}</select></label></div>`}
-  <div class="row">${lie === 'green' ? '' : `<button class="go grow" data-a="log" ${d ? '' : 'disabled'}>Log this shot</button>`}<button data-a="pnl" aria-pressed="${K.pn}">${K.pn ? 'Penalty: yes' : 'Penalty'}</button>${o.sh.length ? `<button class="${lie === 'green' ? 'go grow' : ''}" data-a="holed">Holed out</button>` : ''}</div>`}
-  ${o.sh.length ? `<div class="f"><span>${o.holed ? 'Shots on this hole' : 'Logged so far'}</span><ul class="list">${o.sh.map(shot).join('')}</ul></div>` : '<p class="sm dim">Log each shot as you play and the app works out your strokes gained and your real club distances.</p>'}`;
+  ${lie === 'green' ? '' : `<div class="two"><div class="f"><span>Wind and slope</span><div class="step"><button data-a="adj" data-v="-5" aria-label="Plays 5 metres shorter">−</button><b class="num" style="min-width:52px">${K.adj ? sg(K.adj) + ' m' : '0'}</b><button data-a="adj" data-v="5" aria-label="Plays 5 metres longer">+</button></div></div><label for="cad-c">Club you hit<select id="cad-c"><option value="">Not recorded</option>${bag().map(c => `<option value="${esc(c.id)}" ${(K.club ?? sug?.club.id) === c.id ? 'selected' : ''}>${esc(c.n)}</option>`).join('')}</select></label></div>`}
+  <div class="row"><button data-a="pnl" aria-pressed="${K.pn}">${K.pn ? 'Penalty: yes' : 'Penalty'}</button>${t ? `<button data-a="tap" data-v="green">${K.tap === 'green' ? 'Keep this green' : 'Wrong green?'}</button>` : ''}</div>`}
+  ${o.sh.length ? `<div class="f"><span>${o.holed ? 'Shots on this hole' : 'Logged so far'}</span><ul class="list">${o.sh.map(shot).join('')}</ul></div>` : `<p class="sm dim">${map && K.g.b.length + K.g.w.length ? 'Numbers on bunkers and water are the metres to clear them. ' : ''}Log each shot and the app works out your strokes gained and real club distances.</p>`}</div>`}`;
   hView?.draw();
 }
 function logShot(q) { const r = R(), p = r.players[0]; setAt(p, 'sh', H, [...(p.sh?.[H] || []), { ...q, ...(K.pn ? { pn: 1 } : {}) }]); for (let i = 0; i < p.sh.length; i++) p.sh[i] ??= []; saveRound(r); }
@@ -604,8 +726,8 @@ const A = {
   par: () => { change(r => { const i = r.idx[H]; r.card.par[i] = r.card.par[i] >= 5 ? 3 : r.card.par[i] + 1; }); linkCard(R()); },
   si: () => { const r = R(), i = r.idx[H]; open(`<form id="f-si"><h2>Hole ${label(r, H)}</h2><label for="i-si">Stroke index on the club card<input id="i-si" inputmode="numeric" value="${r.card.si[i] || ''}"></label><label for="i-m">Length in metres<input id="i-m" inputmode="numeric" value="${r.card.m?.[i] || ''}"></label><p class="err" id="s-err" role="alert" hidden></p><div class="row"><button class="go grow">Save</button><button type="button" data-a="shut">Cancel</button></div></form>`); },
   pm: b => { pm = b.dataset.v; try { localStorage.setItem('golf-pm', pm); } catch {} play(); },
-  tap: b => { K.tap = b.dataset.v; cad(); }, lie: b => { K.lie = b.dataset.v; cad(); }, adj: b => { K.adj = Math.max(-60, Math.min(60, K.adj + +b.dataset.v)); cad(); }, pnl: () => { K.pn = !K.pn; cad(); }, regps: () => { K.manual = false; K.stand = K.gps; K.lie = null; cad(); },
-  log: () => { const o = plan(), c = $('#cad-c').value; if (!o.d) return; logShot({ l: o.lie, d: Math.round(o.d), c, ...(K.stand && K.green ? { x: K.stand[0], y: K.stand[1] } : {}) }); const { key, g, green, gps, manual } = K; fresh({ key, g, green, gps, stand: gps && !manual ? gps : null }); cad(); },
+  tap: b => { K.tap = K.tap === b.dataset.v ? 'target' : b.dataset.v; cad(); }, cmore: () => { more = !more; cad(); }, arcs: () => { arcs = !arcs; pref('golf-arcs', arcs); cad(); }, photo: () => { photo = !photo; pref('golf-photo', photo); cView?.draw(); if (K.g) cad(); }, gzoom: () => { K.zg = !K.zg; frame(); cad(); }, notarget: () => { K.target = null; cad(); }, lie: b => { K.lie = b.dataset.v; cad(); }, adj: b => { K.adj = Math.max(-60, Math.min(60, K.adj + +b.dataset.v)); cad(); }, pnl: () => { K.pn = !K.pn; cad(); }, regps: () => { K.manual = false; K.stand = K.gps; K.lie = null; K.target = null; cad(); },
+  log: () => { const o = plan(), c = K.club ?? o.sug?.club.id ?? ''; if (!o.d) return; if (o.lie === 'tee' && !o.sh.length && K.stand && K.green && !K.line) setTee(K.stand); logShot({ l: o.lie, d: Math.round(o.d), c, ...(K.stand && K.green ? { x: K.stand[0], y: K.stand[1] } : {}) }); const { key, g, green, gps, manual, lay, line, tee } = K, at = gps && !manual ? gps : null; fresh({ key, g, green, gps, lay, line, tee, stand: at, tap: K.g && !at ? 'ball' : 'target' }); cad(); },
   putt: b => { logShot({ l: 'green', d: +b.dataset.v }); K.pn = false; K.lie = 'green'; cad(); }, holed: holeOut, unshot: b => { const r = R(), p = r.players[0]; p.sh[H].splice(+b.dataset.v, 1); saveRound(r); play(); },
   fp: b => change((r, p) => { const v = +b.dataset.v; setAt(p, 'fp', H, p.fp?.[H] === v ? null : v); }),
   fillbag: () => { const c = bag(); if (!c.some(k => k.d > 0)) return toast('Enter at least one distance first'); saveBag(Caddie.fill(c)); bagView(); }, addclub: () => { saveBag([...bag(), { id: uid(), n: 'New club', d: 0 }]); bagView(); $('#b-n' + (bag().length - 1)).select(); }, useavg: b => { const c = clone(bag()), k = c[+b.dataset.v]; k.d = +b.dataset.d; delete k.est; saveBag(c); bagView(); },
@@ -672,5 +794,9 @@ async function boot(d) {
   if (d?.dlg && d.form) { const id = d.cx?.id; if (d.dlg === 'f-setup' && byId[id]) { await setup(id); d.form.filter(x => /^s-n[1-3]/.test(x[0])).forEach(addPlayer); } else if (d.dlg === 'f-past' && byId[id]) await past(id, d.cx.edit && S.docs['r_' + d.cx.edit]); else if (d.dlg === 'f-card' && byId[id]) { ctx = d.cx; cardForm(); } else if (d.dlg === 'f-set') settings(); else if (d.dlg === 'f-add') A.addcourse(); else return; d.form.forEach(([i, v]) => { const e = $('#' + i, dlg); if (e) e.value = v; }); }
 }
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
-if (window === window.top && 'serviceWorker' in navigator && location.protocol === 'https:' && !window.claude) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+if (window === window.top && 'serviceWorker' in navigator && location.protocol === 'https:' && !window.claude) {
+  // Load a new version of the app as soon as it has arrived, but not over the top of a round in progress
+  if (navigator.serviceWorker.controller) { let done = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!done && !location.hash.startsWith('#play')) { done = true; location.reload(); } }); }
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+}
 }
