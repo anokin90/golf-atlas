@@ -29,6 +29,14 @@ To update, remove the old app from the watch first. Each build is signed with a 
 
 Apple only allows this from a Mac with Xcode, or through TestFlight with a paid Apple Developer account.
 
+Check the Mac first. Xcode can only put an app on a watch whose watchOS is no newer than that Xcode's own generation, and Intel Macs stop at Xcode 26. So:
+
+- MacBook Pro from 2016 or 2017: too old for the Xcode this project needs (16 or later).
+- Intel Mac from 2018 to 2020: works only while the watch is on watchOS 26 or earlier.
+- Mac with an Apple chip: works, including with watchOS 27.
+
+Otherwise TestFlight is the way. It needs no Mac of your own, and each build lasts 90 days. The upload to TestFlight is not set up in this repository yet.
+
 1. Open `watch/apple/GolfAtlas.xcodeproj` in Xcode.
 2. Under Signing & Capabilities choose your own team. If the bundle identifier is taken, change it to something of yours.
 3. Pair the watch's iPhone with the Mac, choose the watch at the top of the window and press Run. The watch will ask you to turn on Developer Mode the first time.
