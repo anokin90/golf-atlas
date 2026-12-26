@@ -103,7 +103,7 @@ const Live = (() => {
   // Everything that differs from what the shared copy last said, as a list of changes
   function changes(r) {
     const u = {}, s = r.live.seen ||= { s: {}, p: {} }; r.players.forEach((p, i) => {
-      const pid = r.live.pids[i]; if (!pid) return; const was = s.s[pid] ||= {}; r.idx.forEach((_, k) => { const v = p.s?.[k] || null, w = was[H(k)] || null; if (v !== w) { u[spot(r, `scores/${pid}/${H(k)}`)] = v; if (v) was[H(k)] = v; else delete was[H(k)]; } });
+      const pid = r.live.pids[i]; if (!pid) return; const was = s.s[pid] ||= {}; r.idx.forEach((_, k) => { if (p.q?.[k]) return; const v = p.s?.[k] || null, w = was[H(k)] || null; if (v !== w) { u[spot(r, `scores/${pid}/${H(k)}`)] = v; if (v) was[H(k)] = v; else delete was[H(k)]; } });
       const q = s.p[pid]; if (q && p.dh != null && q.dh !== p.dh) { u[spot(r, `players/${pid}/dh`)] = p.dh; q.dh = p.dh; }
     });
     const g = game(r); if (g !== s.g) { u[spot(r, 'game')] = g; s.g = g; } if (r.live.by === me?.uid) { const c = card(r); if (c !== s.c && c.length <= 4000) { u[spot(r, 'meta/card')] = c; s.c = c; } }
@@ -135,7 +135,7 @@ const Live = (() => {
     for (const p of people(v)) {
       let i = r.live.pids.indexOf(p.pid); if (i < 0) { if (r.players.length >= 4) continue; i = r.players.length; const ord = order(r).slice(); r.players.push({ name: p.name, ga: null, dh: p.dh ?? null, s: [] }); r.live.pids.push(p.pid); r.ord = ord.concat(i); ch = true; }
       const q = r.players[i]; if (i && q.name !== p.name) { q.name = p.name; ch = true; } if (!wait(spot(r, `players/${p.pid}/dh`)) && p.dh != null && q.dh !== p.dh) { q.dh = p.dh; ch = true; } s.p[p.pid] = { dh: p.dh, uid: p.uid };
-      const was = s.s[p.pid] ||= {}, now = v.scores?.[p.pid] || {}; r.idx.forEach((_, k) => { const h = H(k), n = now[h] || null, mine = q.s[k] || null; if (wait(spot(r, `scores/${p.pid}/${h}`))) return; if (n !== (was[h] || null) || n !== mine) { if (n !== mine) { for (let j = q.s.length; j < k; j++) q.s[j] = null; q.s[k] = n; ch = true; } if (n) was[h] = n; else delete was[h]; } });
+      const was = s.s[p.pid] ||= {}, now = v.scores?.[p.pid] || {}; r.idx.forEach((_, k) => { const h = H(k), n = now[h] || null, mine = q.q?.[k] ? null : q.s[k] || null; if (wait(spot(r, `scores/${p.pid}/${h}`))) return; if (n !== (was[h] || null) || n !== mine) { if (n !== mine) { for (let j = q.s.length; j < k; j++) q.s[j] = null; q.s[k] = n; if (q.q) q.q[k] = 0; ch = true; } if (n) was[h] = n; else delete was[h]; } });
     }
     // Putts counted on your own watch. A number you have since changed on the phone is left alone
     const mine = r.players[0], u = v.putts?.[r.live.pids[0]] || {}, had = s.u ||= {}; r.idx.forEach((_, k) => { const n = u[H(k)]; if (n == null || n === had[H(k)]) return; had[H(k)] = n; mine.p ||= []; if (mine.p[k] === n) return; for (let j = mine.p.length; j < k; j++) mine.p[j] = null; mine.p[k] = n; ch = true; });

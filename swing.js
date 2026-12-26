@@ -65,7 +65,7 @@ const Swing = (() => {
 
   const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   /* ---------- swings to shots: practice swings beside the ball are one shot, and the last one counts ---------- */
-  function shots(swings, gap = 12) { const o = []; for (const s of swings) { const p = o.at(-1); if (p && D([p.x, p.y], [s.x, s.y]) < gap) { p.n++; p.t = s.t; p.x = s.x; p.y = s.y; } else o.push({ ...s, n: 1 }); } return o; }
+  function shots(swings, gap = 12) { const o = []; for (const s of swings) { const p = o.at(-1); if (p && D([p.x, p.y], [s.x, s.y]) < gap) { Object.assign(p, s, { n: p.n + 1 }); } else o.push({ ...s, n: 1 }); } return o; }
 
   /* ---------- pauses ----------
      A phone in a pocket can't feel the swing, but it knows where you stood still. fixes: {t seconds, x, y metres, r accuracy} */
@@ -94,7 +94,7 @@ const Swing = (() => {
     for (let c = 1; c < k; c++) for (let i = 0; i < m.length; i++) { let b = null; for (let j = 0; j < i; j++) { const p = best[j][c - 1]; if (!p) continue; const s = p.s + m[i].v - Math.max(0, g[i] - g[j] - 5) / 25; if (!b || s > b.s) b = { s, from: j }; } best[i][c] = b; }
     let i = -1; m.forEach((_, j) => { if (best[j][k - 1] && (i < 0 || best[j][k - 1].s > best[i][k - 1].s)) i = j; }); if (i < 0) return [];
     const pick = []; for (let c = k - 1, j = i; j >= 0 && c >= 0; j = best[j][c--].from) pick.unshift(m[j]);
-    const o = pick.map(q => ({ x: Math.round(q.x), y: Math.round(q.y), sure: !!q.swing }));
+    const o = pick.map(q => ({ x: Math.round(q.x), y: Math.round(q.y), sure: !!q.swing, ...(q.tempo ? { tempo: q.tempo, bt: q.bt, dt: q.dt, peak: q.peak } : {}) }));
     // Fewer marks than shots: split the longest gaps, and say so
     while (o.length < n) { let j = 0, far = -1; for (let q = 0; q < o.length; q++) { const d = D([o[q].x, o[q].y], o[q + 1] ? [o[q + 1].x, o[q + 1].y] : green); if (d > far) { far = d; j = q; } } const b = o[j + 1] ? [o[j + 1].x, o[j + 1].y] : green; o.splice(j + 1, 0, { x: Math.round((o[j].x + b[0]) / 2), y: Math.round((o[j].y + b[1]) / 2), sure: false, made: true }); }
     return o;
@@ -111,7 +111,7 @@ const Swing = (() => {
   /* par; extra: shots to the green over regulation this player usually takes; shots: how many were felt (felt) or seen as stops; putts felt;
      first: metres of the first putt; pen: penalties; score, putt: already entered. Gives the best total with its chance */
   function likely({ par, extra = 1, shots = null, felt = false, strokes = null, first = null, pen = 0, score = null, putt = null }) {
-    const P = putting(first), mu = par - 2 + extra, all = {}; let sum = 0, best = null; const [miss, over] = felt ? [2, 2.4] : [.75, .8];
+    const P = putting(first), mu = par - 2 + extra, all = {}; let sum = 0, best = null; const [miss, over] = felt ? [2, 2.4] : [.8, 1];
     for (let n = 1; n <= 12; n++) for (let u = 0; u <= 4; u++) {
       if (putt != null && u !== putt || score != null && n + u + pen !== score) continue;
       let l = -((n - mu) ** 2) / 1.8 + Math.log(P[u]); if (shots != null) l -= n > shots ? (n - shots) * miss : (shots - n) * over; if (strokes != null) l -= Math.abs(u - strokes) * (u > strokes ? 1.8 : 1.1);
@@ -127,7 +127,9 @@ const Swing = (() => {
     let m = marks.filter(q => !onGreen([q.x, q.y]) && D([q.x, q.y], green) < 700).sort((a, b) => a.t - b.t), felt = m.some(q => q.swing); if (felt) m = m.filter(q => q.swing);
     if (tee) { const i = m.findIndex(q => D([q.x, q.y], tee) < 30); if (i > 0) m = m.slice(i); else if (i < 0) m.unshift({ x: tee[0], y: tee[1] }); }
     const at = []; for (const q of m) { const w = [q.x, q.y], l = at.at(-1); if (l && D(l, w) < 12) { at[at.length - 1] = w; continue; } if (l && !felt && D(l, green) - D(w, green) < 15 && D(w, green) > 45) continue; at.push(w); }
-    if (!at.length) return { n: 0, felt, at }; let n = at.length; at.forEach((w, i) => { n += Math.max(0, Math.ceil(D(w, at[i + 1] || green) / (longest * 1.12)) - 1); }); return { n, felt, at };
+    // A stop that is only a short way on, with plenty left to go, is more likely waiting than a shot
+    if (!felt) for (let i = 1; i < at.length; i++) { const left = D(at[i - 1], green); if (left > 60 && D(at[i - 1], at[i]) < .45 * Math.min(left, 200)) at.splice(i--, 1); }
+    if (!at.length) return { n: 0, felt, at }; let n = at.length; at.forEach((w, i) => { n += Math.max(0, Math.ceil(D(w, at[i + 1] || green) / (longest * 1.2)) - 1); }); return { n, felt, at };
   }
   // Which side of the hole's line a ball lies: under 0 left, over 0 right
   function side(q, line) { let b = 1e9, s = 0; for (let i = 1; i < line.length; i++) { const [a, c] = [line[i - 1], line[i]], dx = c[0] - a[0], dy = c[1] - a[1], f = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))), d = D(q, [a[0] + f * dx, a[1] + f * dy]); if (d < b) { b = d; s = dx * (q[1] - a[1]) - dy * (q[0] - a[0]) > 0 ? -d : d; } } return s; }

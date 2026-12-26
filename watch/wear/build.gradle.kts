@@ -12,6 +12,7 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     // Signed with this computer's own debug key, which is enough to put it on your own watch
     buildTypes { release { isMinifyEnabled = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt")); signingConfig = signingConfigs.getByName("debug") } }
+    lint { disable += "InvalidFragmentVersionForActivityResult" } // no fragments here
     testOptions { unitTests.all { it.environment("LIVE_DIR", System.getenv("LIVE_DIR") ?: ""); it.outputs.upToDateWhen { false } } }
 }
 
