@@ -110,12 +110,19 @@ object Model {
     private fun buzz(ms: Long) { app.getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)) }
 
     // Fills the screens for a picture, using the real course files, and saves nothing: --es demo map, score, more or home
+    private fun place(la: Double, lo: Double) = Location("demo").apply { latitude = la; longitude = lo; accuracy = 4f; time = System.currentTimeMillis() }
     fun showcase(what: String) {
-        demo = true; round = null; fun place(la: Double, lo: Double) = Location("demo").apply { latitude = la; longitude = lo; accuracy = 4f; time = System.currentTimeMillis() }; here = place(-37.9695, 145.0325)
-        if (all.isEmpty()) { main.postDelayed({ showcase(what) }, 500); return }; near(); if (what == "home") return
-        val row = all.first { it.name.startsWith("Royal Melbourne") }; cards(row) { k ->
-            val c = course ?: return@cards; begin(row, k[0]); val r = round!!; val g = r.green(4)!!; val t = r.tee(4)!!; fun at(p: Pt) = place(c.lat + p.y / 110600, c.lon + p.x / (111320 * cos(c.lat * PI / 180))); r.hole = 4; for (i in 0..3) r.scores[i] = r.par[i] + i % 2
-            val a = at(t); r.swings.add(Swing(1, a.latitude, a.longitude, 17.0, 4)); r.others = listOf(Other("Bob", 19, 3, 4)); r.link = Link("x", "BN3FUD", "p0"); here = at(Pt(t.x + (g.x - t.x) * .25, t.y + (g.y - t.y) * .25)); page = mapOf("score" to 1, "more" to 2)[what] ?: 0; tick++
-        }
+        demo = true; round = null; here = place(-37.9695, 145.0325)
+        if (all.isEmpty()) { main.postDelayed({ showcase(what) }, 500); return }
+        near(); if (what == "home") return
+        val row = all.first { it.name.startsWith("Royal Melbourne") }
+        cards(row) { k -> course?.let { pose(it, row, k[0], what) } }
+    }
+    private fun pose(c: Course, row: Row, k: Card, what: String) {
+        begin(row, k); val r = round ?: return; val g = r.green(4) ?: return; val t = r.tee(4) ?: return
+        fun at(p: Pt): Location = place(c.lat + p.y / 110600, c.lon + p.x / (111320 * cos(c.lat * PI / 180)))
+        r.hole = 4; for (i in 0..3) r.scores[i] = r.par[i] + i % 2
+        val a = at(t); r.swings.add(Swing(1, a.latitude, a.longitude, 17.0, 4)); r.others = listOf(Other("Bob", 19, 3, 4)); r.link = Link("x", "BN3FUD", "p0")
+        here = at(Pt(t.x + (g.x - t.x) * .25, t.y + (g.y - t.y) * .25)); page = mapOf("score" to 1, "more" to 2)[what] ?: 0; tick++
     }
 }
