@@ -66,7 +66,7 @@ object Model {
     private fun load(id: String, then: () -> Unit) = net.execute { val c = fetch("data/geo/%02d.json".format(Course.shard(id)))?.let { runCatching { Course.find(it, id) }.getOrNull() }; main.post { course = c; then() } }
 
     fun near() { val h = here ?: return; if (all.isEmpty()) return; rows = all.map { it to Course.away(h.latitude, h.longitude, it) }.filter { it.second < 80 }.sortedBy { it.second }.take(6).map { it.first }; note = if (rows.isEmpty()) "No course within 80 km" else "" }
-    fun away(r: Row): String { val h = here ?: return ""; val d = Course.away(h.latitude, h.longitude, r); return if (d < 1.5) "You’re here" else "${d.roundToInt()} km" }
+    fun away(r: Row): String { val h = here ?: return ""; val d = Course.away(h.latitude, h.longitude, r); return if (d < 1.5 && r.id == rows.firstOrNull()?.id) "You’re here" else if (d < 10) "%.1f km".format(d) else "${d.roundToInt()} km" }
 
     fun located(l: Location) {
         if (demo) return; here = l; val r = round; if (r == null) { byGreen = false; near(); return }
