@@ -25,7 +25,7 @@ const Social = X => {
     if (!r?.live || r.live.off || watching === r.live.id) return; stopRound?.(); watching = r.live.id; const id = r.id;
     stopRound = Live.follow('rounds/' + r.live.id, (v, why) => {
       const q = S.docs['r_' + id]; if (!q?.live) return unfollow(); if (why) { if (why === 'no') { q.live.off = 1; X.take(q); unfollow(); toast('This round is no longer shared. Your scores are still here'); redraw(); } return; }
-      const me = v?.swings?.[q.live.pids[0]]; if (me) X.Track.sw = Object.values(me); if (v && Live.merge(q, v)) { X.take(q); board(q); redraw(); } else if (me && X.Track.on) redraw();
+      const me = v?.swings?.[q.live.pids[0]]; const felt = X.Track.sw.length; if (me) X.Track.sw = Object.values(me); if (v && Live.merge(q, v)) { X.take(q); board(q); redraw(); } else if (X.Track.sw.length !== felt) redraw();
     });
   }
   const unfollow = () => { stopRound?.(); stopRound = null; watching = null; };
@@ -136,7 +136,7 @@ const Social = X => {
   function linked(k, c) { history.replaceState(null, '', '#friends'); if (!ready) { pend = [k, c]; return; } if (k === 'join') setTimeout(() => joinForm(c)); else { A.code = c; if (cfg()) setTimeout(A.addfriend); } }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ready) { Live.wake(); if (cfg() && Date.now() - at > 6e4) refresh(true); } }); addEventListener('online', () => ready && Live.wake());
   async function boot() {
-    if (window.claude) return; ready = await Live.start({ onReject: () => toast('One change was refused by the shared round') }); if (!ready) { if (route()[0] === 'friends') draw(); return; } const r = R() || X.rounds().find(q => q.live && !q.done); if (r?.live) follow(r); if (Array.isArray(pend)) { const [k, c] = pend; pend = null; linked(k, c); }
+    if (window.claude) return; Live.clubs(X.bag); ready = await Live.start({ onReject: () => toast('One change was refused by the shared round') }); if (!ready) { if (route()[0] === 'friends') draw(); return; } const r = R() || X.rounds().find(q => q.live && !q.done); if (r?.live) follow(r); if (Array.isArray(pend)) { const [k, c] = pend; pend = null; linked(k, c); }
     const v = route()[0]; if (v === 'play' || v === 'friends' || v === 'round') X.show(); if (cfg() && v !== 'friends') setTimeout(() => refresh(true), 3000);
   }
   return { A, on, saved, share, finished, playBar, roundBar, joinForm, view, link: linked, boot, submit: f => F[f]?.(), follow };

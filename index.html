@@ -87,7 +87,7 @@ section>.pad>*{min-width:0}
 .pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .pick button{display:grid;min-height:64px;padding:6px 2px;gap:0;font-size:13px}.pick button b{font-size:26px;font-weight:800;line-height:1.05}
 .pick button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.duo{display:grid;gap:22px}@media(min-width:760px){.duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.pick button[data-s],.seg button[data-s],.segb[data-s]{border:2px dashed var(--ink);background:var(--sg,transparent)}.duo{display:grid;gap:22px}@media(min-width:760px){.duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.seg button{padding:8px 2px}
 .f{display:grid;gap:6px}.f>span{font-weight:600;font-size:14px}
 .step{display:flex;align-items:center;gap:8px}.step b{min-width:34px;text-align:center;font-size:22px}.step button{width:48px;padding:0;font-size:22px}

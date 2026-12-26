@@ -95,6 +95,8 @@ const Live = (() => {
      Each phone keeps its owner first in the list of players, so the shared order is kept separately: r.ord[place] = position on this phone.
      r.live = { id, code, by, pids: [shared id for each player on this phone], seen: what the shared copy last said } */
   const H = k => 'h' + k, small = c => ({ n: c.name, par: c.par, si: c.si, m: c.m || [], sr: c.sr || 0, sl: c.slope || 0, g: c.g || [], t: c.t || [] });
+  let clubs = () => []; // the player's clubs, so a watch that joins can suggest one
+  const bagOf = () => clubs().filter(c => c.d > 0 && !/putter/i.test(c.n)).map(c => c.n.replace(/[|;]/g, ' ').slice(0, 24) + '|' + Math.round(c.d)).join(';').slice(0, 900);
   const game = r => JSON.stringify({ games: r.games || [], gross: r.gross ? 1 : 0, sides: r.sides || null, wolf: r.wolf || [], dots: r.dots || [], team: r.team || null });
   const order = r => r.ord?.length === r.players.length ? r.ord : r.players.map((_, i) => i);
   const view = r => ({ ...r, players: order(r).map(i => r.players[i]) });
@@ -103,8 +105,9 @@ const Live = (() => {
   // Everything that differs from what the shared copy last said, as a list of changes
   function changes(r) {
     const u = {}, s = r.live.seen ||= { s: {}, p: {} }; r.players.forEach((p, i) => {
-      const pid = r.live.pids[i]; if (!pid) return; const was = s.s[pid] ||= {}; r.idx.forEach((_, k) => { const v = p.s?.[k] || null, w = was[H(k)] || null; if (v !== w) { u[spot(r, `scores/${pid}/${H(k)}`)] = v; if (v) was[H(k)] = v; else delete was[H(k)]; } });
+      const pid = r.live.pids[i]; if (!pid) return; const was = s.s[pid] ||= {}; r.idx.forEach((_, k) => { if (p.q?.[k]) return; const v = p.s?.[k] || null, w = was[H(k)] || null; if (v !== w) { u[spot(r, `scores/${pid}/${H(k)}`)] = v; if (v) was[H(k)] = v; else delete was[H(k)]; } });
       const q = s.p[pid]; if (q && p.dh != null && q.dh !== p.dh) { u[spot(r, `players/${pid}/dh`)] = p.dh; q.dh = p.dh; }
+      const b = i ? '' : bagOf(); if (q && b && b !== q.bag) { u[spot(r, `players/${pid}/bag`)] = b; q.bag = b; }
     });
     const g = game(r); if (g !== s.g) { u[spot(r, 'game')] = g; s.g = g; } if (r.live.by === me?.uid) { const c = card(r); if (c !== s.c && c.length <= 4000) { u[spot(r, 'meta/card')] = c; s.c = c; } }
     return u;
@@ -114,7 +117,7 @@ const Live = (() => {
   async function host(r) {
     await token(); const rid = id(), c = code(6), pids = r.players.map((_, i) => 'p' + i); const live = { id: rid, code: c, by: me.uid, pids, seen: { s: {}, p: {} } }, u = { ['doors/' + c]: { to: 'r' + rid, by: me.uid, t: Date.now() } }, R = 'rounds/' + rid + '/';
     u[R + 'meta'] = { by: me.uid, code: c, course: JSON.stringify(r.course).slice(0, 300), card: card(r), date: r.date, t: Date.now() }; u[R + 'members/' + me.uid] = c;
-    r.players.forEach((p, i) => { const q = { name: pName(p, i), o: i, ...(p.dh != null ? { dh: p.dh } : {}), ...(i ? {} : { uid: me.uid }) }; u[R + 'players/p' + i] = q; live.seen.p['p' + i] = q; }); live.seen.c = u[R + 'meta'].card; await now(u); return live;
+    r.players.forEach((p, i) => { const q = { name: pName(p, i), o: i, ...(p.dh != null ? { dh: p.dh } : {}), ...(i ? {} : { uid: me.uid, ...(bagOf() ? { bag: bagOf() } : {}) }) }; u[R + 'players/p' + i] = q; live.seen.p['p' + i] = q; }); live.seen.c = u[R + 'meta'].card; await now(u); return live;
   }
   // Join with a code. Gives back what is there, so the page can ask which player you are
   async function open(c) {
@@ -124,7 +127,7 @@ const Live = (() => {
   const people = v => Object.entries(v.players || {}).map(([pid, p]) => ({ pid, ...p })).sort((a, b) => (a.o ?? 9) - (b.o ?? 9) || (a.pid < b.pid ? -1 : 1));
   // Make this phone's copy of a shared round. pid is who you are; leave it out to be added as a new player
   function seat(v, pid, mine, rid = id()) {
-    const ps = people(v), u = {}, R = `rounds/${v.id}/`; if (!pid) { pid = 'p' + code(5).toLowerCase(); const o = Math.max(-1, ...ps.map(p => p.o ?? 0)) + 1, q = { name: pName(mine, 1), o, uid: me.uid, ...(mine.dh != null ? { dh: mine.dh } : {}) }; u[R + 'players/' + pid] = q; ps.push({ pid, ...q }); } else u[R + `players/${pid}/uid`] = me.uid;
+    const ps = people(v), u = {}, R = `rounds/${v.id}/`; if (!pid) { pid = 'p' + code(5).toLowerCase(); const o = Math.max(-1, ...ps.map(p => p.o ?? 0)) + 1, q = { name: pName(mine, 1), o, uid: me.uid, ...(mine.dh != null ? { dh: mine.dh } : {}), ...(bagOf() ? { bag: bagOf() } : {}) }; u[R + 'players/' + pid] = q; ps.push({ pid, ...q }); } else u[R + `players/${pid}/uid`] = me.uid;
     const c = JSON.parse(v.meta.card), r = { id: rid, t: Date.now(), date: v.meta.date, done: false, course: JSON.parse(v.meta.course), card: { name: c.n, par: c.par, si: c.si, m: c.m, sr: c.sr, slope: c.sl, g: c.g, t: c.t }, idx: c.idx, players: [] };
     const all = [ps.find(p => p.pid === pid), ...ps.filter(p => p.pid !== pid)]; r.players = all.map(p => ({ name: p.name, ga: null, dh: p.dh ?? null, s: [] })); Object.assign(r.players[0], { p: [], f: [], b: [], x: [] }); r.ord = ps.map(p => all.indexOf(p));
     r.live = { id: v.id, code: v.code, by: v.meta.by, pids: all.map(p => p.pid), seen: { s: {}, p: {}, c: v.meta.card } }; merge(r, v, () => false); r.live.seen.g = game(r); write(u); return r;
@@ -134,9 +137,11 @@ const Live = (() => {
     if (!v?.meta) return false; const s = r.live.seen ||= { s: {}, p: {} }; let ch = false; s.s ||= {}; s.p ||= {};
     for (const p of people(v)) {
       let i = r.live.pids.indexOf(p.pid); if (i < 0) { if (r.players.length >= 4) continue; i = r.players.length; const ord = order(r).slice(); r.players.push({ name: p.name, ga: null, dh: p.dh ?? null, s: [] }); r.live.pids.push(p.pid); r.ord = ord.concat(i); ch = true; }
-      const q = r.players[i]; if (i && q.name !== p.name) { q.name = p.name; ch = true; } if (!wait(spot(r, `players/${p.pid}/dh`)) && p.dh != null && q.dh !== p.dh) { q.dh = p.dh; ch = true; } s.p[p.pid] = { dh: p.dh, uid: p.uid };
-      const was = s.s[p.pid] ||= {}, now = v.scores?.[p.pid] || {}; r.idx.forEach((_, k) => { const h = H(k), n = now[h] || null, mine = q.s[k] || null; if (wait(spot(r, `scores/${p.pid}/${h}`))) return; if (n !== (was[h] || null) || n !== mine) { if (n !== mine) { for (let j = q.s.length; j < k; j++) q.s[j] = null; q.s[k] = n; ch = true; } if (n) was[h] = n; else delete was[h]; } });
+      const q = r.players[i]; if (i && q.name !== p.name) { q.name = p.name; ch = true; } if (!wait(spot(r, `players/${p.pid}/dh`)) && p.dh != null && q.dh !== p.dh) { q.dh = p.dh; ch = true; } s.p[p.pid] = { dh: p.dh, uid: p.uid, bag: p.bag };
+      const was = s.s[p.pid] ||= {}, now = v.scores?.[p.pid] || {}; r.idx.forEach((_, k) => { const h = H(k), n = now[h] || null, mine = q.q?.[k] ? null : q.s[k] || null; if (wait(spot(r, `scores/${p.pid}/${h}`))) return; if (n !== (was[h] || null) || n !== mine) { if (n !== mine) { for (let j = q.s.length; j < k; j++) q.s[j] = null; q.s[k] = n; if (q.q) q.q[k] = 0; ch = true; } if (n) was[h] = n; else delete was[h]; } });
     }
+    // Putts counted on your own watch. A number you have since changed on the phone is left alone
+    const mine = r.players[0], u = v.putts?.[r.live.pids[0]] || {}, had = s.u ||= {}; r.idx.forEach((_, k) => { const n = u[H(k)]; if (n == null || n === had[H(k)]) return; had[H(k)] = n; mine.p ||= []; if (mine.p[k] === n) return; for (let j = mine.p.length; j < k; j++) mine.p[j] = null; mine.p[k] = n; ch = true; });
     if (v.game && v.game !== s.g && !wait(spot(r, 'game'))) { try { const g = JSON.parse(v.game); Object.assign(r, { games: g.games || [], gross: !!g.gross, wolf: g.wolf || [], dots: g.dots || [] }); if (g.sides) r.sides = g.sides; if (g.team) r.team = g.team; s.g = game(r); ch = true; } catch {} }
     if (v.meta.card && v.meta.card !== s.c && r.live.by !== me?.uid) { try { const c = JSON.parse(v.meta.card); Object.assign(r.card, { par: c.par, si: c.si, m: c.m, sr: c.sr, slope: c.sl }); if (c.g?.length) r.card.g = c.g; if (c.t?.length) r.card.t = c.t; s.c = v.meta.card; ch = true; } catch {} }
     return ch;
@@ -171,6 +176,6 @@ const Live = (() => {
   const rank = (rows, format) => { const v = Object.values(rows || {}).filter(q => q.thru > 0), k = format === 'stableford' ? q => -(q.pts ?? -99) : format === 'net' ? q => q.net ?? 99 : q => q.to; v.sort((a, b) => k(a) - k(b) || b.thru - a.thru || a.name.localeCompare(b.name)); let n = 0; return v.map((q, i) => ({ ...q, place: i && k(v[i - 1]) === k(q) ? n : (n = i + 1) })); };
 
   async function start(o = {}) { store = o.store ?? (typeof localStorage !== 'undefined' ? localStorage : null); onReject = o.onReject || onReject; load(); let c = o.config; if (!c) try { c = await fetch('cloud.json').then(r => r.ok ? r.json() : null); } catch {} cfg = c?.apiKey && c?.databaseURL ? { ...c, databaseURL: c.databaseURL.replace(/\/+$/, '') } : null; if (cfg && out.length) send(); return !!cfg; }
-  return { start, on: () => !!cfg, me: () => me, token, addEmail, signIn, signOut, forgot, erase, get, follow, wake, stop, write, now, send, pending, waiting: () => out.length, host, open, seat, merge, push, changes, people, view, order, register, ask, accept, refuse, unfriend, block, circle, post, like, say, chat, tell, hostEvent, boardRow, rank, graft, code, id, clean, Oops };
+  return { start, clubs: f => { clubs = f; }, on: () => !!cfg, me: () => me, token, addEmail, signIn, signOut, forgot, erase, get, follow, wake, stop, write, now, send, pending, waiting: () => out.length, host, open, seat, merge, push, changes, people, view, order, register, ask, accept, refuse, unfriend, block, circle, post, like, say, chat, tell, hostEvent, boardRow, rank, graft, code, id, clean, Oops };
 })();
 if (typeof module !== 'undefined') module.exports = Live;

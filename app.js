@@ -384,25 +384,26 @@ function play() {
   }
   const par = Golf.parOf(r), p = r.players[0], pr = par[H], ci = r.idx[H], g = p.s[H], n = r.idx.length, t = Golf.tally(r, p), sh = Golf.shotsFor(r, p.dh)[H];
   const lo = Math.max(1, pr - 2), nm = d => ({ '-3': 'Albatross', '-2': 'Eagle', '-1': 'Birdie', 0: 'Par', 1: 'Bogey', 2: 'Double', 3: 'Triple' }[d] || '+' + d), opts = Array.from({ length: 6 }, (_, i) => lo + i), big = g > lo + 5;
-  const m = r.card.m?.[ci], oldMap = $('#hmapbox'), logged = SG.usable(p.sh?.[H], g);
+  const m = r.card.m?.[ci], oldMap = $('#hmapbox'), logged = SG.usable(p.sh?.[H], g), F0 = Fill.get(r) || {}, sug = (k, v, now) => now == null && F0[k] === v ? ' data-s aria-description="Filled in for you"' : ''; Fill.shown = JSON.stringify(Fill.get(r));
   const full = pm === 'shot' && mapped(r.course.id); el.classList.toggle('full', full);
   el.innerHTML = `<div class="mini"><b class="num">${label(r, H)}</b><span>Par ${pr}${m ? `, ${m} m` : ''}<br>Index ${r.card.si[ci]}${sh > 0 ? `, ${sh} ${sh === 1 ? 'shot' : 'shots'}` : ''}</span><div class="seg" role="group" aria-label="View"><button data-a="pm" data-v="score" aria-pressed="false">Score</button><button data-a="pm" data-v="shot" aria-pressed="true">Map</button></div></div>
-  <div class="holes" role="group" aria-label="Holes">${r.idx.map((_, k) => `<button data-a="hole" data-v="${k}" ${k === H ? 'aria-current="true"' : ''} aria-label="Hole ${label(r, k)}${p.s[k] ? ', scored ' + (p.s[k] < 0 ? 'pick up' : p.s[k]) : ''}">${label(r, k)}<b>${p.s[k] < 0 ? 'P' : p.s[k] || '·'}</b></button>`).join('')}</div>
+  <div class="holes" role="group" aria-label="Holes">${r.idx.map((_, k) => `<button data-a="hole" data-v="${k}" ${k === H ? 'aria-current="true"' : ''} aria-label="Hole ${label(r, k)}${p.s[k] ? ', scored ' + (p.s[k] < 0 ? 'pick up' : p.s[k]) : ''}">${label(r, k)}<b>${p.s[k] < 0 ? 'P' : p.s[k] ? p.s[k] + (p.q?.[k] ? '?' : '') : '·'}</b></button>`).join('')}</div>
   <div class="pad" style="padding-bottom:24px;gap:16px"><div class="sign ${pm}"><b class="num">${label(r, H)}</b><div class="f"><div class="row"><button data-a="par" aria-label="Par ${pr}, tap to change">Par ${pr}</button><button data-a="si" aria-label="Stroke index ${r.card.si[ci]}, tap to change">Index ${r.card.si[ci]}</button></div><p class="sm dim">${esc(r.course.name)}${m ? ` · ${m} m` : ''}${sh ? ` · ${sh > 0 ? `you get ${sh} ${sh === 1 ? 'shot' : 'shots'}` : `you give ${-sh}`}` : ''}</p></div></div>
    <div class="seg pmode" role="group" aria-label="View"><button data-a="pm" data-v="score" aria-pressed="${pm === 'score'}">Score</button><button data-a="pm" data-v="shot" aria-pressed="${pm === 'shot'}">Map</button></div>
    <div class="duo" data-m="${pm}"><div class="f scorecol" style="gap:16px">
-   <div class="pick num" role="group" aria-label="Your score">${opts.map(v => `<button data-a="score" data-v="${v}" aria-pressed="${g === v}"><b>${v}</b>${nm(v - pr)}</button>`).join('')}<button data-a="score" data-v="${big ? g + 1 : lo + 6}" aria-pressed="${big}"><b>${big ? g : lo + 6 + '+'}</b>${big ? 'tap for +1' : 'More'}</button><button data-a="score" data-v="-1" aria-pressed="${g === -1}"><b>P</b>Pick up</button></div>
-   <div class="f ln"><span>Putts</span><div class="seg" role="group" aria-label="Putts">${[0, 1, 2, 3, 4].map(v => `<button data-a="putts" data-v="${v}" aria-pressed="${p.p?.[H] === v}">${v === 4 ? '4+' : v}</button>`).join('')}</div></div>
-   ${logged ? `<p class="note">Filled in from your ${p.sh[H].length} logged shots.</p>` : `<div class="f ln"><span>First putt, metres</span><div class="seg" role="group" aria-label="First putt in metres">${[1, 2, 4, 6, 9, 15].map(v => `<button data-a="fp" data-v="${v}" aria-pressed="${p.fp?.[H] === v}">${v}</button>`).join('')}</div></div>`}
-   ${pr > 3 ? `<div class="f ln"><span>Tee shot</span><div class="seg" role="group" aria-label="Tee shot">${[[1, 'Left'], [2, 'Fairway'], [3, 'Right']].map(([v, l]) => `<button data-a="fw" data-v="${v}" aria-pressed="${p.f?.[H] === v}">${l}</button>`).join('')}</div></div>` : ''}
-   <div class="two"><div class="f"><span>Bunker</span><button data-a="bunk" class="segb" aria-pressed="${!!p.b?.[H]}">${p.b?.[H] ? 'In a bunker' : 'None'}</button></div><div class="f"><span>Penalty shots</span><div class="step"><button data-a="pen" data-v="-1" aria-label="Fewer penalties">−</button><b class="num">${p.x?.[H] || 0}</b><button data-a="pen" data-v="1" aria-label="More penalties">+</button></div></div></div>
+   ${F0.s ? `<p class="note">${F0.felt ? 'Filled in from the shots your watch felt.' : F0.p > .5 ? 'Filled in from where you walked.' : 'A best guess from where you walked.'} Fix anything that’s wrong, then tap ${H < n - 1 ? 'Next hole' : 'Finish'}.</p>` : p.q?.[H] ? '<div class="note row nw"><span class="grow">Filled in as you walked on. Fix anything that’s wrong.</span><button data-a="ok">Looks right</button></div>' : ''}
+   <div class="pick num" role="group" aria-label="Your score">${opts.map(v => `<button data-a="score" data-v="${v}" aria-pressed="${g === v}"${sug('s', v, g)}><b>${v}</b>${nm(v - pr)}</button>`).join('')}<button data-a="score" data-v="${big ? g + 1 : lo + 6}" aria-pressed="${big}"${g == null && F0.s > lo + 5 ? ' data-s' : ''}><b>${big ? g : g == null && F0.s > lo + 5 ? F0.s : lo + 6 + '+'}</b>${big ? 'tap for +1' : 'More'}</button><button data-a="score" data-v="-1" aria-pressed="${g === -1}"><b>P</b>Pick up</button></div>
+   <div class="f ln"><span>Putts</span><div class="seg" role="group" aria-label="Putts">${[0, 1, 2, 3, 4].map(v => `<button data-a="putts" data-v="${v}" aria-pressed="${p.p?.[H] === v}"${sug('u', v, p.p?.[H])}>${v === 4 ? '4+' : v}</button>`).join('')}</div></div>
+   ${logged ? `<p class="note">Filled in from your ${p.sh[H].length} logged shots.</p>` : `<div class="f ln"><span>First putt, metres</span><div class="seg" role="group" aria-label="First putt in metres">${[1, 2, 4, 6, 9, 15].map(v => `<button data-a="fp" data-v="${v}" aria-pressed="${p.fp?.[H] === v}"${sug('fp', v, p.fp?.[H])}>${v}</button>`).join('')}</div></div>`}
+   ${pr > 3 ? `<div class="f ln"><span>Tee shot</span><div class="seg" role="group" aria-label="Tee shot">${[[1, 'Left'], [2, 'Fairway'], [3, 'Right']].map(([v, l]) => `<button data-a="fw" data-v="${v}" aria-pressed="${p.f?.[H] === v}"${sug('f', v, p.f?.[H])}>${l}</button>`).join('')}</div></div>` : ''}
+   <div class="two"><div class="f"><span>Bunker</span><button data-a="bunk" class="segb" aria-pressed="${!!p.b?.[H]}"${sug('b', 1, p.b?.[H])}>${p.b?.[H] || p.b?.[H] == null && F0.b ? 'In a bunker' : 'None'}</button></div><div class="f"><span>Penalty shots</span><div class="step"><button data-a="pen" data-v="-1" aria-label="Fewer penalties">−</button><b class="num">${p.x?.[H] || 0}</b><button data-a="pen" data-v="1" aria-label="More penalties">+</button></div></div></div>
    ${r.players.slice(1).map((q, i) => { const s = q.s[H]; return `<div class="row nw"><span class="grow"><b>${esc(q.name)}</b><br><span class="sm dim num">${tline(r, q)}</span></span><div class="step"><button data-a="mate" data-i="${i + 1}" data-v="-1" aria-label="Lower ${esc(q.name)}’s score">−</button><b class="num">${s < 0 ? 'P' : s || '–'}</b><button data-a="mate" data-i="${i + 1}" data-v="1" aria-label="Raise ${esc(q.name)}’s score">+</button></div></div>`; }).join('')}${gamePick(r)}${trackBar(r)}${holeInfo(r)}
   </div><div class="cadcol"><div id="hmapslot"></div><div id="cad"></div></div></div>
   <details><summary style="cursor:pointer;font-weight:600;min-height:44px;align-content:center">Full scorecard</summary>${table(r)}${gamesHtml(r)}</details>
   ${social?.playBar(r) || ''}
   <div class="row"><button data-a="finish">Finish and save round</button><button class="bad" data-a="del" data-id="${esc(r.id)}">Discard round</button></div></div>
-  <div class="tot num"><div><b>${t.gross || 0}</b>gross</div><div><b>${sg(t.to)}</b>to par</div>${p.dh != null ? `<div><b>${t.pts}</b>points</div>` : ''}<span class="grow"></span><button data-a="hole" data-v="${H - 1}" aria-label="Previous hole" ${H ? '' : 'disabled'}>‹</button>${H < n - 1 ? `<button class="go" data-a="hole" data-v="${H + 1}">Next hole</button>` : '<button class="go" data-a="finish">Finish</button>'}</div>`;
-  if (Track.on) Track.look(r);
+  <div class="tot num"><div><b>${t.gross || 0}</b>gross</div><div><b>${sg(t.to)}</b>to par</div>${p.dh != null ? `<div><b>${t.pts}</b>points</div>` : ''}<span class="grow"></span><button data-a="hole" data-v="${H - 1}" aria-label="Previous hole" ${H ? '' : 'disabled'}>‹</button>${H < n - 1 ? `<button class="go" data-a="hole" data-v="${H + 1}" data-take>Next hole</button>` : '<button class="go" data-a="finish">Finish</button>'}</div>`;
+  if (Track.on || Track.sw.length) Track.look(r);
   if (oldMap && oldMap.dataset.k === r.id + ':' + H) { $('#hmapslot').replaceWith(oldMap); hView?.draw(); cad(); } else holeMap(r);
 }
 const tline = (r, q) => { const t = Golf.tally(r, q); return t.thru ? `${t.gross} (${sg(t.to)})${q.dh != null ? `, ${t.pts} points` : ''}` : q.dh != null ? 'Daily Handicap ' + q.dh : 'Not started'; };
@@ -497,7 +498,7 @@ async function holeMap(r) {
       cad(); v.draw();
     }
   });
-  col.flag || paints(); hView.fit(flip(g.box), 16); frame(); if (GPS) locate(); cad();
+  col.flag || paints(); hView.fit(flip(g.box), 16); frame(); if (GPS) locate(); cad(); Fill.nudge();
   // Keep this course's photos on the phone, so they are there where the signal is not
   if (L && !L.saved && photo && navigator.serviceWorker?.controller && !navigator.connection?.saveData) { L.saved = 1; const m = 60; const q = g.bare ? [-600, -600, 600, 600] : g.box; setTimeout(() => L.save([q[0] - m, q[1] - m, q[2] + m, q[3] + m]).then(ok => { if (!ok) L.saved = 0; }), 3000); }
 }
@@ -515,10 +516,10 @@ function locate() {
   if (gpsWatch != null) navigator.geolocation.clearWatch(gpsWatch);
   gpsWatch = navigator.geolocation.watchPosition(p => {
     const g = K.g, r = R(); if (!g || !r) return; const { latitude: a, longitude: o } = p.coords, w = [Math.round((o - g.c[1]) * 111320 * Math.cos(g.c[0] * Math.PI / 180)), Math.round((a - g.c[0]) * 110600)];
-    if (D(w, [(g.box[0] + g.box[2]) / 2, (g.box[1] + g.box[3]) / 2]) > 6000) return; K.gps = w; Track.add(p, w); if (K.manual) return cad();
+    if (D(w, [(g.box[0] + g.box[2]) / 2, (g.box[1] + g.box[3]) / 2]) > 6000) return; K.gps = w; Track.add(p, w); Fill.nudge(); if (K.manual) return cad();
     // Walked to the next tee with this hole played: move on, once
     const nx = r.idx[H + 1], nt = nx != null && K.green && (mapCard(g, r)?.l[nx]?.[0] || r.card.t?.[nx]), me0 = r.players[0];
-    if (nt && me0.s[H] && stay !== K.key && D(w, nt) < 28 && D(w, nt) < D(w, K.green.c)) { const was = H, k = K.key; H++; play(); return toast(`On to hole ${label(r, H)}`, () => { stay = k; H = was; play(); }); }
+    if (nt && stay !== K.key && D(w, nt) < 28 && D(w, nt) < D(w, K.green.c)) { const was = H, k = K.key, had = me0.s[H], un = Fill.take(r); if (!me0.s[H]) { stay = k; return; } if (!had) { setAt(me0, 'q', H, 1); saveRound(r); } H++; play(); return toast(had ? `On to hole ${label(r, H)}` : `Hole ${label(r, was)} filled in: ${me0.s[was]}, ${me0.p[was]} ${me0.p[was] === 1 ? 'putt' : 'putts'}`, () => { stay = k; H = was; un?.(); play(); }); }
     const first = !K.stand || !K.near || D(K.near, w) > 60; if (!near(w)) return cad(); if (K.tap === 'ball') K.tap = 'target'; if (first) frame(); cad();
   }, () => {}, { enableHighAccuracy: true, maximumAge: 3000 });
 }
@@ -601,31 +602,69 @@ function holeOut() {
   if (par > 3 && n) { const a = sh[0], t = K.green?.c; if (['fairway', 'green'].includes(n.l)) setAt(p, 'f', H, 2); else if (a.x != null && n.x != null && t) setAt(p, 'f', H, (t[0] - a.x) * (n.y - a.y) - (t[1] - a.y) * (n.x - a.x) > 0 ? 1 : 3); }
   saveRound(r); pm = 'score'; play(); toast(`Hole ${label(r, H)}: ${sh.length + pn}, ${pu.length} ${pu.length === 1 ? 'putt' : 'putts'}`);
 }
+/* ---------- filling in the hole for you ----------
+   Works out the score, putts, tee shot, bunker and first putt from where you walked, what your watch felt and how you usually play.
+   Shown dashed until you accept them with Next hole. Anything you tap yourself is never changed. */
+const Fill = {
+  // Shots to the green over regulation you usually need, from your own rounds, or from your handicap until there are enough
+  habit(p, par) {
+    const v0 = done().length; if (!this.h || this.hn !== v0) { const o = { 3: [0, 0], 4: [0, 0], 5: [0, 0] }; for (const r of done().slice(0, 20)) { if (r.total || r.team) continue; const q = r.players[0], pars = Golf.parOf(r); pars.forEach((v, k) => { const s = q.s[k], u = q.p?.[k]; if (s > 0 && u != null && o[v]) { o[v][0] += s - u - (q.x?.[k] || 0) - (v - 2); o[v][1]++; } }); } this.h = o; this.hn = v0; }
+    const [t, n] = this.h[par] || [0, 0], base = .45 + Math.max(0, p.dh ?? 18) * .045; return (t + base * 12) / (n + 12);
+  },
+  get(r) {
+    const p = r.players[0]; if (r.team || r.total || r.old || p.s[H] < 0) return null; const old = p.sh?.[H] || []; if (old.length && !old.every(q => q.auto)) return null;
+    const ci = r.idx[H], par = Golf.parOf(r)[H], score = p.s[H] || null, putt = p.p?.[H] ?? null, pen = p.x?.[H] || 0, map = K.g && K.key === r.id + ':' + H && K.green && mapped(r.course.id), base = { par, extra: this.habit(p, par), pen, score, putt: putt === 4 ? null : putt };
+    if (!map) { if (!score || putt != null) return null; const k = Swing.likely(base); return k && { u: k.u, p: k.p }; }
+    const g = K.g, gr = K.green, on = q => gr.p.length > 2 ? inside(q, gr.p) || D(q, gr.c) < 5 : D(q, gr.c) < 14, by = q => on(q) || gr.p.some(e => D(e, q) < 5), all = Track.felt(g), marks = Track.marks(g, ci), last = Math.max(0, ...marks.filter(m => m.swing).map(m => m.t)), tm = p.tm || [], putts = all.filter(q => q.putt && q.t > Math.max(last, ...tm.slice(0, H)) && q.t <= (tm[H] || 9e9) && by([q.x, q.y]));
+    const here = (Track.at[Track.key()] || []).filter(f => f.r <= 20 && by([f.x, f.y])), there = putts.length > 0 || here.length > 2 && here.at(-1).t - here[0].t > 20; if (!score && !(there && marks.length)) return null;
+    // First putt: from where you first stood on the green to where you last did, which is by the hole
+    const st = Swing.stops(here, { still: 3.5, wait: 7 }), a = putts[0] || st[0], z = putts.length > 1 ? putts.at(-1) : st.at(-1), first = a && z && z.t - a.t > 8 ? Math.max(.5, D([a.x, a.y], [z.x, z.y])) : null, far = Math.max(...bag().map(c => c.d || 0)) || 230;
+    const c = marks.length ? Swing.tally({ marks, tee: K.tee, green: gr.c, onGreen: on, longest: far }) : { n: null, felt: false }, k = Swing.likely({ ...base, shots: c.n, felt: c.felt, strokes: putts.length || null, first }); if (!k) return null;
+    const o = { p: k.p, felt: c.felt, seen: marks.length > 0 }; if (!score) o.s = k.s; if (putt == null) o.u = k.u;
+    if (first && k.u && p.fp?.[H] == null) o.fp = [1, 2, 4, 6, 9, 15].reduce((x, v) => Math.abs(Math.log(v / first)) < Math.abs(Math.log(x / first)) ? v : x);
+    if (marks.length) {
+      const at = Swing.place({ n: k.n, marks, tee: K.tee, green: gr.c, onGreen: on }), two = at[1], w = two && [two.x, two.y], l = w && lieAt(g, w);
+      if (par > 3 && p.f?.[H] == null) { if (k.n === 1) o.f = 2; else if (two && !two.made && l) { if (['fairway', 'green'].includes(l)) o.f = 2; else if (K.line?.length > 1) o.f = Swing.side(w, K.line) < 0 ? 1 : 3; } }
+      if (p.b?.[H] == null && at.slice(1).some(q => !q.made && lieAt(g, [q.x, q.y]) === 'sand')) o.b = 1;
+    }
+    return o;
+  },
+  sw(p) { if (!Track.sw.length || p.tm?.[H]) return false; setAt(p, 'tm', H, Math.max(...Track.sw.map(q => q.t))); return true; },
+  // Accept what is showing. Returns what was filled in, so it can be undone
+  take(r) {
+    const o = this.get(r), p = r.players[0]; if (this.sw(p)) saveRound(r); if (!o) return null; const put = []; for (const [k, v] of [['s', o.s], ['p', o.u], ['f', o.f], ['b', o.b], ['fp', o.fp]]) if (v != null) { put.push([k, p[k]?.[H] ?? null]); setAt(p, k, H, v); }
+    if (!put.length) return null; const h = H, was = p.sh?.[H]; if (Track.on || Track.sw.length) Track.look(r); saveRound(r); return () => { for (const [k, v] of put) p[k][h] = v; if (p.sh) p.sh[h] = was || []; if (p.q) p.q[h] = 0; if (p.tm) p.tm[h] = null; saveRound(r); };
+  },
+  // Something new was seen: show it, unless the player is in the middle of something
+  nudge() { const r = R(); if (!r || pm !== 'score' || dlg.open || document.hidden || location.hash.slice(1) !== 'play') return; const n = JSON.stringify(this.get(r)); if (n !== this.shown) play(); }
+};
 /* ---------- finding shots without tapping ----------
    Notes where you stop, and any swings your watch felt. When the score and putts are in, picks the places that explain them. */
 const Track = {
-  on: (() => { try { return localStorage.getItem('golf-track') === 'on'; } catch { return false; } })(), at: {}, sw: [], n: 0,
+  on: had('golf-track'), at: {}, sw: [], n: 0,
   key: () => cur + ':' + H,
-  add(p, w) { if (!this.on || !R()) return; const a = this.at[this.key()] ||= [], t = p.timestamp / 1000; if (a.length && t - a.at(-1).t < 2) return; a.push({ t: Math.round(t), x: w[0], y: w[1], r: Math.round(p.coords.accuracy || 9) }); if (a.length > 1500) a.splice(0, 300); if (++this.n % 15 === 0) this.keep(); },
+  add(p, w) { if (!this.on || !R() || R().old) return; const a = this.at[this.key()] ||= [], t = p.timestamp / 1000; if (a.length && t - a.at(-1).t < 2) return; a.push({ t: Math.round(t), x: w[0], y: w[1], r: Math.round(p.coords.accuracy || 9) }); if (a.length > 1500) a.splice(0, 300); if (++this.n % 15 === 0) this.keep(); },
   keep() { try { const k = Object.keys(this.at).filter(k => k.startsWith(cur + ':')).slice(-3); localStorage.setItem('golf-fixes', JSON.stringify(Object.fromEntries(k.map(q => [q, this.at[q]])))); } catch {} },
   load() { try { Object.assign(this.at, JSON.parse(localStorage.getItem('golf-fixes')) || {}); } catch {} },
+  felt(g) { return this.sw.map(s => ({ t: s.t, swing: true, putt: !!s.putt, tempo: s.tempo, bt: s.bt, dt: s.dt, peak: s.peak, x: (s.lon - g.c[1]) * 111320 * Math.cos(g.c[0] * Math.PI / 180), y: (s.lat - g.c[0]) * 110600 })).sort((a, b) => a.t - b.t); },
   marks(g, ci) { // swings are kept by place, so work out which belong to this hole
+    const tm = R()?.players[0].tm || [], from = Math.max(0, ...tm.slice(0, H)), to = tm[H] || 9e9; // each hole's swings end when it was left
     const line = K.line || [K.tee, K.green?.c].filter(Boolean), off = q => line.length < 2 ? D(q, K.green.c) : Math.min(...line.slice(1).map((e, i) => Caddie.toPoly(q, [line[i], e])));
-    return [...Swing.stops(this.at[this.key()] || []), ...Swing.shots(this.sw.map(s => ({ t: s.t, swing: true, x: (s.lon - g.c[1]) * 111320 * Math.cos(g.c[0] * Math.PI / 180), y: (s.lat - g.c[0]) * 110600 })).filter(s => off([s.x, s.y]) < 70).sort((a, b) => a.t - b.t))];
+    return [...Swing.stops(this.at[this.key()] || []), ...Swing.shots(this.felt(g).filter(s => !s.putt && off([s.x, s.y]) < 70 && s.t > from && s.t <= to))];
   },
   look(r) { // called after every change on the hole
     const p = r.players[0], g = K.g, s = p.s[H], u = p.p?.[H]; if (!(s > 0) || u == null || !K.green || !g || K.key !== r.id + ':' + H || r.team) return; const old = p.sh?.[H] || []; if (old.length && !old.every(q => q.auto)) return;
-    const pn = p.x?.[H] || 0, n = s - u - pn, sig = [s, u, pn, p.fp?.[H] || 0].join(); if (n < 1 || this.sig === this.key() + sig) return; this.sig = this.key() + sig; const m = this.marks(g, r.idx[H]); if (!m.length) return;
+    const pn = p.x?.[H] || 0, n = s - u - pn, sig = [s, u, pn, p.fp?.[H] || 0].join(); if (n < 1) return; const m = this.marks(g, r.idx[H]), k0 = this.key() + sig + ',' + m.length; if (!m.length || this.sig === k0) return; this.sig = k0;
     const at = Swing.place({ n, marks: m, tee: K.tee, green: K.green.c, onGreen: q => K.green.p.length > 2 && inside(q, K.green.p) }); if (!at.length) return;
-    const clubs = bag().filter(c => c.d > 0 && !/putter/i.test(c.n)), sh = at.map((q, i) => { const w = [q.x, q.y], e = at[i + 1] ? [at[i + 1].x, at[i + 1].y] : K.green.c, gone = D(w, e), l = lieAt(g, w), c = clubs.filter(c => i ? !/driver/i.test(c.n) : true).sort((a, b) => Math.abs(a.d - gone) - Math.abs(b.d - gone))[0]; return { l: i ? ['tee', 'green', null].includes(l) ? 'fairway' : l : 'tee', d: Math.max(1, Math.round(D(w, K.green.c))), c: '', x: q.x, y: q.y, auto: 1, ...(q.sure ? { sure: 1 } : {}), ...(c && gone > 40 && Math.abs(c.d - gone) < 25 ? { gc: c.id } : {}), ...(!i && pn ? { pn } : {}) }; });
+    const clubs = bag().filter(c => c.d > 0 && !/putter/i.test(c.n)), sh = at.map((q, i) => { const w = [q.x, q.y], e = at[i + 1] ? [at[i + 1].x, at[i + 1].y] : K.green.c, gone = D(w, e), l = lieAt(g, w), c = clubs.filter(c => i ? !/driver/i.test(c.n) : true).sort((a, b) => Math.abs(a.d - gone) - Math.abs(b.d - gone))[0]; return { l: i ? ['tee', 'green', null].includes(l) ? 'fairway' : l : 'tee', d: Math.max(1, Math.round(D(w, K.green.c))), c: '', x: q.x, y: q.y, auto: 1, ...(q.sure ? { sure: 1 } : {}), ...(q.tempo ? { tp: q.tempo, bt: q.bt, dt: q.dt, pk: q.peak } : {}), ...(c && gone > 40 && Math.abs(c.d - gone) < 25 ? { gc: c.id } : {}), ...(!i && pn ? { pn } : {}) }; });
     for (let i = 0; i < u; i++) sh.push({ l: 'green', d: i ? Math.max(.5, 1.5 - i * .5) : p.fp?.[H] || Math.max(1, Math.min(9, Math.round(D([at.at(-1).x, at.at(-1).y], K.green.c) * .1) || 5)), auto: 1 });
     setAt(p, 'sh', H, sh); for (let i = 0; i < p.sh.length; i++) p.sh[i] ??= []; const m1 = sh[1]; if (Golf.parOf(r)[H] > 3 && p.f?.[H] == null && ['fairway', 'green'].includes(m1?.l) && at.length > 1) setAt(p, 'f', H, 2);
     put('r_' + r.id, r); const k = this.key(); setTimeout(() => { if (this.key() !== k) return; play(); toast(`Placed ${n} ${n === 1 ? 'shot' : 'shots'} on the map`, () => { p.sh[H] = []; saveRound(r); play(); }); });
   }
 }; Track.load();
 function trackBar(r) {
-  if (!GPS || !mapped(r.course.id) || r.team) return ''; const n = K.g && K.key === r.id + ':' + H && K.green ? Track.marks(K.g, r.idx[H]).length : 0;
-  return `<div class="f"><div class="row nw"><span class="grow"><b>Find my shots for me</b><br><span class="sm dim">${Track.on ? `On. ${n ? `${n} ${n === 1 ? 'stop' : 'stops'} noted on this hole. ` : ''}Enter your score and putts and the shots go on the map.` : 'Notes where you stop to hit, then places your shots once the score is in. The app has to stay open.'}</span></span><button data-a="track" aria-pressed="${Track.on}">${Track.on ? 'On' : 'Turn on'}</button></div>${Track.on ? '<div><button data-a="pocket">Put it in my pocket</button></div>' : ''}</div>`;
+  if (!GPS || !mapped(r.course.id) || r.team || r.old) return ''; const n = K.g && K.key === r.id + ':' + H && K.green ? Track.marks(K.g, r.idx[H]).length : 0;
+  return `<div class="f"><div class="row nw"><span class="grow"><b>Fill in my holes for me</b><br><span class="sm dim">${Track.sw.length ? `Using the swings your watch feels. ${n ? `${n} noted on this hole. ` : ''}` : Track.on ? `Fills in your score and puts your shots on the map from where you stop. ${n ? `${n} ${n === 1 ? 'stop' : 'stops'} noted on this hole. ` : ''}It only sees where you are while the app is open, so open it at your ball or leave it running. What it notes stays on this phone.` : 'Off. Turn it on to have your score, putts and shots filled in from where you stop to hit. What it notes stays on this phone.'}</span></span><button data-a="track" aria-pressed="${Track.on}">${Track.on ? 'On' : 'Turn on'}</button></div>${Track.on ? '<div><button data-a="pocket">Put it in my pocket</button></div>' : ''}</div>`;
 }
 // A dark screen that ignores bumps, and keeps the phone awake so it can still follow you
 let lock = null; const awake = async () => { try { lock = await navigator.wakeLock?.request('screen'); } catch {} };
@@ -723,7 +762,7 @@ function keyShots(r) {
 }
 // Corrections made mid-round (par, index, greens) also update the saved course card
 function linkCard(r) { const k = clone(r.card); delete k.guess; const o = k.id; saveCard(r.course.id, k); if (k.id !== o) { r.card.id = k.id; delete r.card.guess; delete r.card.map; saveRound(r); } }
-function change(f) { const r = R(); if (!r) return; f(r, r.players[0]); saveRound(r); play(); }
+function change(f) { const r = R(); if (!r) return; f(r, r.players[0]); if (r.players[0].q?.[H]) r.players[0].q[H] = 0; saveRound(r); play(); }
 const setAt = (p, k, i, v) => { p[k] ||= []; while (p[k].length < i) p[k].push(null); p[k][i] = v; };
 
 /* ---------- stats ---------- */
@@ -740,9 +779,16 @@ function statsView() {
   ${kp.length ? `<div class="kp num">${kp.map(k => `<div><b>${esc(k[0])}</b>${esc(k[1])}</div>`).join('')}</div>` : ''}
   ${sgHtml(set)}
   ${o.holes ? `<div class="duo"><div class="f"><h2>What you make</h2><div class="bars num">${dl.map((n, i) => `<div title="${o.dist[i]} of ${o.holes} holes"><span>${n}</span><i style="width:${o.dist[i] / mxd * 100}%"></i><span>${pc(o.dist[i], o.holes)}</span></div>`).join('')}</div></div><div class="f"><h2>Average against par</h2><div class="bars num">${bp.map(([k, v]) => `<div title="Average ${(k + v).toFixed(2)} on par ${k}s"><span>Par ${k}s</span><i style="width:${Math.max(0, v) / mb * 100}%"></i><span>${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}</span></div>`).join('')}</div></div></div>` : '<p class="note">Score a round hole by hole to see birdies, pars, putting and greens in regulation here.</p>'}` : `<div class="empty"><h2>No rounds yet</h2><p>Finish a round, or add old ones by date and total score, and your averages and trends build from there.</p><button class="go" data-a="past" data-id="">Add a past round</button></div>`}
-  ${yearHtml()}${spreadHtml(set)}${milesHtml()}${pracHtml()}
+  ${yearHtml()}${spreadHtml(set)}${tempoHtml(set)}${milesHtml()}${pracHtml()}
   <div class="f"><h2>Courses played by state</h2><div class="bars num">${ps.map(([s, n, k]) => `<div title="${NAMES[s]}"><span>${s}</span><i style="width:${k ? Math.max(1.5, k / n * 100) : 0}%"></i><span>${k}/${n}</span></div>`).join('')}</div></div></div>`;
   const sv = $('#trend'); if (sv) trend(sv, st); const sp = $('#spread'); if (sp) spreadDraw(sp, spreadPts);
+}
+// Swing timing, from shots a watch felt. How alike your swings are says more than the numbers themselves
+function tempoHtml(set) {
+  const all = set.flatMap(r => (r.players[0].sh || []).flat()).filter(q => q?.tp > 0 && q.bt && q.dt); if (all.length < 5) return '';
+  const by = {}; for (const q of all) (by[clubName(q.c || q.gc) || 'Other'] ||= []).push(q); const av = (a, k) => a.reduce((t, q) => t + q[k], 0) / a.length, sd = a => { const m = av(a, 'bt') + av(a, 'dt'); return Math.sqrt(a.reduce((t, q) => t + (q.bt + q.dt - m) ** 2, 0) / a.length); };
+  const line = (n, a, h) => `<tr${h ? ' class="t"' : ''}><td style="white-space:nowrap">${esc(n)}</td><td>${a.length}</td><td>${(av(a, 'bt') / av(a, 'dt')).toFixed(1)}</td><td>${av(a, 'bt').toFixed(2)}</td><td>${av(a, 'dt').toFixed(2)}</td><td>${a.length > 2 ? '±' + sd(a).toFixed(2) : ''}</td></tr>`, rows = Object.entries(by).filter(([, a]) => a.length > 1).sort((a, b) => b[1].length - a[1].length).slice(0, 8);
+  return `<div class="f"><h2>Swing tempo</h2><p class="sm dim">Time going back and coming down, in seconds, from the swings your watch felt. A small change from swing to swing is what to aim for.</p><div class="scroll"><table class="score"><thead><tr><th>Club</th><th>Swings</th><th>Ratio</th><th>Back</th><th>Down</th><th>Varies</th></tr></thead><tbody>${line('All', all, true)}${rows.map(([n, a]) => line(n, a)).join('')}</tbody></table></div></div>`;
 }
 // Where each club finishes against where it was aimed
 let spreadOf = '', spreadPts = [];
@@ -902,7 +948,7 @@ const A = {
   addcourse: () => { open(`<form id="f-add"><h2>Add a missing course</h2><label for="a-name">Course name<input id="a-name" value="${esc(F.q)}"></label><div class="two"><label for="a-sub">Suburb or town<input id="a-sub"></label><label for="a-st">State<select id="a-st">${STATES.map(s => `<option ${s === F.st ? 'selected' : ''}>${s}</option>`).join('')}</select></label></div><div class="two"><label for="a-h">Holes<select id="a-h"><option>18</option><option>9</option></select></label><label for="a-par">Par<input id="a-par" inputmode="numeric" placeholder="72"></label></div>${atlas.home ? '' : '<label class="row" style="display:flex"><input id="a-here" type="checkbox" style="width:22px;min-height:22px"> Pin it at the centre of the map</label>'}<p class="err" id="s-err" role="alert" hidden></p><div class="row"><button class="go grow">Add course</button><button type="button" data-a="shut">Cancel</button></div></form>`); },
   delcourse: b => { const id = b.dataset.id, d = S.docs[id]; drop(id); custom(); go('courses'); changed(); toast('Course removed', () => { put(id, d); custom(); changed(); }); },
   resume: b => { cur = b.dataset.id; const r = R(); H = Math.max(0, r.idx.findIndex((_, k) => !r.players[0].s[k])); go('play'); },
-  hole: b => { H = +b.dataset.v; play(); $('#main').scrollTop = 0; },
+  ok: () => change(() => {}), hole: b => { const r0 = R(); if (r0 && 'take' in b.dataset) { Fill.take(r0); if (r0.players[0].q?.[H]) { r0.players[0].q[H] = 0; saveRound(r0); } } H = +b.dataset.v; play(); $('#main').scrollTop = 0; },
   score: b => change((r, p) => { const v = +b.dataset.v; setAt(p, 's', H, p.s[H] === v ? null : v); }), putts: b => change((r, p) => { const v = +b.dataset.v; setAt(p, 'p', H, p.p?.[H] === v ? null : v); }), fw: b => change((r, p) => { const v = +b.dataset.v; setAt(p, 'f', H, p.f?.[H] === v ? null : v); }), bunk: () => change((r, p) => setAt(p, 'b', H, p.b?.[H] ? 0 : 1)), pen: b => change((r, p) => setAt(p, 'x', H, Math.max(0, (p.x?.[H] || 0) + +b.dataset.v))),
   mate: b => change(r => { const q = r.players[+b.dataset.i], pr = Golf.parOf(r)[H], s = q.s[H]; setAt(q, 's', H, s > 0 ? (s + +b.dataset.v || null) : +b.dataset.v > 0 ? pr : pr - 1); }),
   par: () => { change(r => { const i = r.idx[H]; r.card.par[i] = r.card.par[i] >= 5 ? 3 : r.card.par[i] + 1; }); linkCard(R()); },
@@ -918,10 +964,11 @@ const A = {
   game: b => { const v = b.dataset.v; ctx.games.has(v) ? ctx.games.delete(v) : ctx.games.add(v); syncGames(); $(`#s-games [data-v="${v}"]`)?.focus(); },
   wolf: b => change(r => { r.wolf ||= []; for (let j = 0; j < H; j++) r.wolf[j] ??= null; r.wolf[H] = r.wolf[H] === +b.dataset.v ? null : +b.dataset.v; }),
   dot: b => change(r => { const i = +b.dataset.v, d = b.dataset.d; r.dots ||= []; for (let j = 0; j <= H; j++) r.dots[j] ||= []; const a = r.dots[H], k = a.findIndex(x => x[0] === i && x[1] === d), solo = d === 'ctp' || d === 'long'; if (k >= 0) a.splice(k, 1); else r.dots[H] = [...a.filter(x => !(solo && x[1] === d)), [i, d]]; }),
-  track: () => { Track.on = !Track.on; pref('golf-track', Track.on); if (!Track.on) Track.at = {}; play(); if (Track.on) toast('Following your round. Keep the app open'); }, pocket, point,
+  track: () => { Track.on = !Track.on; Fill.shown = 0; pref('golf-track', Track.on); if (!Track.on) Track.at = {}; play(); if (Track.on) toast('Following your round. Keep the app open'); }, pocket, point,
   joinform: () => social?.joinForm(), practice: () => practice(), delprac: b => { const id = b.dataset.id, d = S.docs[id]; drop(id); statsView(); toast('Practice removed', () => { put(id, d); statsView(); }); },
-  finish: () => { const r = R(), n = r.idx.filter((_, k) => !r.players[0].s[k]).length; if (n && !A.sure) { A.sure = 1; setTimeout(() => A.sure = 0, 5000); return toast(n === r.idx.length ? 'No scores entered yet' : `${n} ${n === 1 ? 'hole has' : 'holes have'} no score. Tap Finish again to save anyway`); } if (n === r.idx.length) return toast('No scores entered yet'); A.sure = 0; r.done = true; saveRound(r); social?.finished(r); cur = null; if (gpsWatch != null) { navigator.geolocation.clearWatch(gpsWatch); gpsWatch = null; } go('round-' + r.id); changed(); },
-  edit: b => { const r = S.docs['r_' + b.dataset.id]; if (r.total) return past(r.course.id, r); r.done = false; saveRound(r); cur = r.id; H = 0; go('play'); changed(); },
+  finish: () => { const r = R(); if (!A.sure) Fill.take(r); const n = r.idx.filter((_, k) => !r.players[0].s[k]).length, un = r.idx.map((_, k) => k).filter(k => r.players[0].q?.[k]); if (un.length && !A.sure) { A.sure = 1; setTimeout(() => A.sure = 0, 8000); H = un[0]; play(); return toast(`${un.length === 1 ? 'Hole ' + label(r, un[0]) + ' was' : 'Holes ' + un.map(k => label(r, k)).join(', ') + ' were'} filled in for you. Check ${un.length === 1 ? 'it' : 'them'}, or tap Finish and save again`); } if (n && !A.sure) { A.sure = 1; setTimeout(() => A.sure = 0, 5000); return toast(n === r.idx.length ? 'No scores entered yet' : `${n} ${n === 1 ? 'hole has' : 'holes have'} no score. Tap Finish again to save anyway`); } if (n === r.idx.length) return toast('No scores entered yet'); A.sure = 0; r.done = true; delete r.old; delete r.players[0].q; delete r.players[0].tm; saveRound(r); social?.finished(r); cur = null; if (gpsWatch != null) { navigator.geolocation.clearWatch(gpsWatch); gpsWatch = null; } go('round-' + r.id); changed(); },
+  edit: b => { const r = S.docs['r_' + b.dataset.id]; if (r.total) return past(r.course.id, r); r.done = false; r.old = 1; // nothing is guessed or tracked into a round that was already finished
+    saveRound(r); cur = r.id; H = 0; go('play'); changed(); },
   del: b => { const k = 'r_' + b.dataset.id, r = S.docs[k]; drop(k); if (cur === r.id) cur = null; go(r.done ? 'rounds' : 'play'); changed(); toast(r.done ? 'Round deleted' : 'Round discarded', () => { put(k, r); changed(); }); },
   copy: async b => { const r = S.docs['r_' + b.dataset.id], t = Golf.tally(r, r.players[0]); try { await navigator.clipboard.writeText(`${r.course.name}, ${nice(r.date)}: ${t.gross} (${sg(t.to)})${r.players[0].dh != null && t.pts != null ? `, ${t.pts} Stableford points off ${r.players[0].dh}` : ''}${r.players.slice(1).map(p => { const q = Golf.tally(r, p); return `\n${p.name}: ${q.gross} (${sg(q.to)})`; }).join('')}`); toast('Copied'); } catch { toast('Copying is blocked in this view'); } },
   csv: () => save('golf-scores.csv', '\ufeff' + csv(), 'text/csv'), json: () => save(`golf-atlas-backup-${today()}.json`, JSON.stringify({ app: KEY, saved: new Date().toISOString(), docs: S.docs }), 'application/json')

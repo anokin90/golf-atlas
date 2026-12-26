@@ -10,20 +10,22 @@ A golf scorecard and GPS app for 1,535 Australian courses. It runs in a phone br
 - Distances to the front, middle and back of the green, a target you can drag, arcs every 50 m, and the carry over bunkers and water
 - Moves to the next hole by itself when you reach its tee
 - Club suggestions from your own distances, allowing for lie, wind, temperature and slope. Competition rounds show distances only
-- Can place your shots on the map by itself, from where you stop to hit
+- Fills in each hole for you: score, putts, first putt, tee shot, bunker and the shots on the map, from where you walked and what your watch felt. Suggestions are dashed, and Next hole accepts them
+- [Apps for Apple Watch and Wear OS](watch/README.md) that show distances, feel your swings and putts, and share a round with the phone
+- Swing tempo by club, from the swings your watch felt
 - A compass for shots where the green is out of sight, and your shot pattern with each club
 - Strokes gained against tour professionals, scratch golfers and chosen handicaps
 - A handicap estimate using the Australian Daily Handicap method. It is not an official GA Handicap
 
 Scores are saved on the phone that entered them. Settings has a backup file for moving to another phone.
 
-What leaves the phone: the middle of the course you are viewing goes to Open-Meteo for the weather and heights, and map and photo pages are loaded from their owners. Your own position is not sent, with one exception: a watch that joins a shared round saves the places where it felt a swing in that round. If you share a round or add friends, those scores, posts and messages go to the database below, where only the people you shared with can read them. Club day leaderboards are open to anyone with the code.
+What leaves the phone: the middle of the course you are viewing goes to Open-Meteo for the weather and heights, and map and photo pages are loaded from their owners. Your own position is not sent, with one exception: a watch that joins a shared round saves the places where it felt a swing or a putt in that round. Your club distances are saved in it too, so the watch can suggest a club. The others in the round could read both. If you share a round or add friends, those scores, posts and messages go to the database below, where only the people you shared with can read them. Club day leaderboards are open to anyone with the code.
 
 ## Running it
 
 There is no build step. Serve the folder over HTTPS (GitHub Pages works), because browsers only share location with secure sites. After the first visit it also opens without a signal.
 
-`node test.js` checks scoring and handicaps, `test-caddie.js` strokes gained and club suggestions, `test-formats.js` the games, `test-tools.js` wind and distance, and `test-swing.js` swing detection.
+`node test.js` checks scoring and handicaps, `test-caddie.js` strokes gained and club suggestions, `test-formats.js` the games, `test-tools.js` wind and distance, and `test-swing.js` swing and putt detection and the filled-in holes. The motion and the golf in that last test are made up, so it proves the rules do what they say and not how well they do on a real wrist.
 
 ## Switching on live scoring and friends
 
