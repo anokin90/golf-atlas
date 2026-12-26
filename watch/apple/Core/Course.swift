@@ -23,7 +23,7 @@ struct Row: Identifiable, Equatable {
     let mapped: Bool
 }
 
-struct Yards: Equatable { var front: Int?, middle: Int, back: Int? }
+struct Yards: Equatable { var front: Int?; var middle: Int; var back: Int? }
 
 struct Card {
     var name: String, par, si, metres: [Int], greens: [Pt?], lines: [[Pt]?]

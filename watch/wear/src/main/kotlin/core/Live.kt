@@ -88,7 +88,7 @@ class Live(cfg: JSONObject, private val store: Store) {
     // A score still waiting to be sent from this watch wins over what came in
     fun merge(r: Round, v: JSONObject): Boolean {
         val l = r.link ?: return false; var ch = false; val all = v.optJSONObject("scores"); val mine = all?.optJSONObject(l.pid)
-        for (k in r.idx.indices) { if (out.containsKey("rounds/${l.rid}/scores/${l.pid}/h$k")) continue; val n = if (mine?.has("h$k") == true) mine.getInt("h$k") else null; if (r.scores[k] != n) { r.scores[k] = n; ch = true } }
+        for (k in r.idx.indices) { if (synchronized(out) { out.containsKey("rounds/${l.rid}/scores/${l.pid}/h$k") }) continue; val n = if (mine?.has("h$k") == true) mine.getInt("h$k") else null; if (r.scores[k] != n) { r.scores[k] = n; ch = true } }
         val o = Shared(l.rid, l.code, v).people.filter { it.first != l.pid }.map { (pid, p) -> val s = all?.optJSONObject(pid); val got = r.par.withIndex().mapNotNull { (k, par) -> s?.optInt("h$k")?.takeIf { it > 0 }?.let { it to par } }; Other(p.getString("name"), got.sumOf { it.first }, got.sumOf { it.first - it.second }, got.size) }
         if (o != r.others) { r.others = o; ch = true }; return ch
     }
