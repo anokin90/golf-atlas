@@ -1,0 +1,18 @@
+name: Watch apps
+on:
+  push:
+    branches: ['claude/watch-apps']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for a in com/android/tools/build/gradle androidx/wear/compose/compose-material3 androidx/wear/compose/compose-foundation androidx/activity/activity-compose androidx/core/core-ktx androidx/wear/wear-input androidx/compose/ui/ui; do
+            echo "::notice title=$a::$(curl -sL https://dl.google.com/dl/android/maven2/$a/maven-metadata.xml | grep -o '<version>[^<]*' | sed 's/<version>//' | grep -v 'alpha\|beta\|rc' | tail -3 | tr '\n' ' ')"
+          done
+          echo "::notice title=java::$(ls /usr/lib/jvm | tr '\n' ' ') $JAVA_HOME gradle $(gradle --version | grep ^Gradle)"
+          echo "::notice title=images::$($ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --list 2>/dev/null | grep -o 'system-images;[^ ]*wear[^ ]*x86[^ ]*' | sort -u | tr '\n' ' ')"
