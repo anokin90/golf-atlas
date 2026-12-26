@@ -10,6 +10,7 @@ echo no | "$bin/avdmanager" create avd -f -n watch -k "$img" -d wearos_large_rou
 adb="$ANDROID_HOME/platform-tools/adb"
 timeout 90 "$adb" wait-for-device || { echo "::error::the watch did not start: $(tail -c 1500 emu.log | tr '\n' ' ') | $("$bin/avdmanager" list avd -c | tr '\n' ' ') | $(tail -c 300 sdk.log | tr '\n' ' ')"; exit 1; }
 timeout 300 bash -c "until [ \"\$('$adb' shell getprop sys.boot_completed | tr -d '\r')\" = 1 ]; do sleep 3; done"; sleep 15
-"$adb" install -g "$apk"; "$adb" shell settings put global window_animation_scale 0
-for s in home map score more; do "$adb" shell am force-stop $id; "$adb" shell am start -W -n $id/.MainActivity --es demo $s >/dev/null; sleep 12; "$adb" exec-out screencap -p > "$out/$s.png"; done
+"$adb" install -g "$apk"; "$adb" shell settings put global window_animation_scale 0; "$adb" shell dumpsys battery unplug; sleep 6
+for s in home map score more; do "$adb" shell am force-stop $id; "$adb" shell am start -W -n $id/.MainActivity --es demo $s >/dev/null; sleep 12; "$adb" exec-out screencap -p > "$out/$s.png"
+  case $s in score|more) "$adb" shell input swipe 227 340 227 120 400; sleep 3; "$adb" exec-out screencap -p > "$out/$s-down.png";; esac; done
 "$adb" logcat -d -s AndroidRuntime:E | tail -30
