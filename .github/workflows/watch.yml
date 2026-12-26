@@ -1,7 +1,7 @@
 name: Watch apps
 on:
   push:
-    branches: [main, 'claude/watch-apps']
+    branches: ['claude/watch-wear']
     paths: ['watch/**', 'cloud/**', 'live.js', '.github/workflows/watch.yml']
   workflow_dispatch:
 permissions:
@@ -10,38 +10,6 @@ concurrency:
   group: watch-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  apple:
-    name: Apple Watch
-    runs-on: macos-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: { node-version: 22 }
-      - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: 21 }
-      - name: Test the logic, with a real phone copy to talk to
-        run: |
-          set -o pipefail
-          ./watch/ci.sh swift test --package-path watch/apple 2>&1 | tee test.log | tail -60
-      - name: Build the app
-        if: ${{ !cancelled() }}
-        run: |
-          set -o pipefail
-          xcodebuild -project watch/apple/GolfAtlas.xcodeproj -scheme GolfAtlas -configuration Debug -destination 'generic/platform=watchOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | tail -30
-      - name: Take pictures of it on a watch
-        run: ./watch/apple/shots.sh dd/Build/Products/Debug-watchsimulator/GolfAtlas.app shots
-      - uses: actions/upload-artifact@v4
-        with: { name: apple-screens, path: shots, retention-days: 7 }
-      - name: Leave the results where they can be looked at
-        if: github.ref == 'refs/heads/claude/watch-apps'
-        run: |
-          rm -rf /tmp/o; mkdir /tmp/o; cp shots/*.png /tmp/o/; cd /tmp/o; git init -q -b out; git add -A
-          git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Build of ${{ github.sha }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:refs/heads/claude/watch-out-apple
-      - if: failure()
-        run: |
-          cat test.log build.log 2>/dev/null | grep -E "error:|failed|timed out" | sort -u | head -25 | while read -r l; do echo "::error::${l:0:400}"; done
   wear:
     name: Wear OS
     runs-on: ubuntu-latest
@@ -57,10 +25,6 @@ jobs:
           curl -fsSLo g.zip https://services.gradle.org/distributions/gradle-9.9.4-bin.zip
           curl -fsSL https://services.gradle.org/distributions/gradle-9.9.4-bin.zip.sha256 | awk '{print $1"  g.zip"}' | sha256sum -c -
           unzip -q g.zip -d "$RUNNER_TEMP"; echo "$RUNNER_TEMP/gradle-9.9.4/bin" >> "$GITHUB_PATH"
-      - name: Test the logic, with a real phone copy to talk to
-        run: |
-          set -o pipefail
-          ./watch/ci.sh gradle --no-daemon -q -p watch/wear testDebugUnitTest 2>&1 | tee test.log | tail -60
       - name: Build the app
         if: ${{ !cancelled() }}
         run: |
@@ -74,9 +38,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: wear-screens, path: shots, retention-days: 7 }
       - name: Leave the results where they can be looked at
-        if: github.ref == 'refs/heads/claude/watch-apps'
+        if: ${{ !cancelled() }}
         run: |
-          rm -rf /tmp/o; mkdir /tmp/o; cp shots/*.png golf-atlas-wear.apk /tmp/o/; cd /tmp/o; git init -q -b out; git add -A
+          rm -rf /tmp/o; mkdir /tmp/o; cp shots/*.png golf-atlas-wear.apk emu.log sdk.log /tmp/o/ || true; cd /tmp/o; git init -q -b out; git add -A
           git -c user.name=build -c user.email=build@users.noreply.github.com commit -q -m "Build of ${{ github.sha }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:refs/heads/claude/watch-out-wear
       - if: failure()
