@@ -130,10 +130,10 @@ private fun ScalingLazyListScope.past(r: Round) { Model.tick; item { Big(r.cours
 @Composable private fun Distances(r: Round) = Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 14.dp), Arrangement.SpaceBetween, Alignment.CenterHorizontally) {
     val y = Model.yards; Text("Hole ${r.label(r.hole)}, par ${r.par[r.hole]}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold); val club = y?.let { r.club(it.middle) }
     if (y != null) Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        if (y.back != null) Side("Back", y.back); Text("${y.middle}", Modifier.semantics { contentDescription = "${y.middle} metres to the middle" }, color = Flag, fontSize = 60.sp, lineHeight = 62.sp, fontWeight = FontWeight.ExtraBold); if (y.front != null) Side("Front", y.front); if (club != null) Text(club, fontSize = 15.sp, maxLines = 1)
+        val on = Model.onGreen; if (on) Small("On the green") else if (y.back != null) Side("Back", y.back); Text("${y.middle}", Modifier.semantics { contentDescription = "${y.middle} metres to the middle" }, color = Flag, fontSize = 60.sp, lineHeight = 62.sp, fontWeight = FontWeight.ExtraBold); if (on) Small("to the middle") else if (y.front != null) Side("Front", y.front); if (club != null) Text(club, fontSize = 15.sp, maxLines = 1)
     } else Small(if (r.green() == null || Model.course == null) "No map for this hole" else if (Model.here == null) "Finding you…" else "You’re not near this hole")
     val d = Model.lastShot; val n = r.shots(Model.course).size
-    CompactButton({ Model.page = 1 }, colors = ButtonDefaults.filledTonalButtonColors()) { Text(if (d != null) "Last shot $d m" else if (n > 0) "$n ${if (n == 1) "shot" else "shots"} felt" else r.scores[r.hole]?.let { "Score $it" } ?: "Score", maxLines = 1) }
+    CompactButton({ Model.page = 1 }, colors = ButtonDefaults.filledTonalButtonColors()) { val k = r.fill(Model.course); Text(if (k != null && r.scores[r.hole] == null) "Score ${k.s}?" else if (d != null) "Last shot $d m" else if (n > 0) "$n ${if (n == 1) "shot" else "shots"} felt" else r.scores[r.hole]?.let { "Score $it" } ?: "Score", maxLines = 1) }
 }
 @Composable private fun Side(n: String, v: Int) = Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { Text(n, color = Quiet, fontSize = 17.sp); Text("$v", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
 
